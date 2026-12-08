@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Gia phả họ Nguyễn</title>
-<meta name="theme-color" content="#1F6B5C">
+<meta name="theme-color" content="#17463D">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Noto+Serif:wght@500;600&display=swap">
@@ -17,11 +17,14 @@
 /* Bố cục: ứng dụng một cột cho điện thoại dọc; cây giãn toàn chiều ngang khi xoay ngang hoặc trên máy tính.
    Màu: giấy ngả xanh rêu, mực xanh ngọc làm điểm nhấn, mỗi chi một màu riêng. */
 :root{
-  --bg:#F3F5F1; --surface:#FFFFFF; --surface2:#E9EDE7; --ink:#18211E; --muted:#56635D; --faint:#86918C;
-  --line:#D6DCD5; --line2:#B9C2BB; --accent:#1F6B5C; --accent-ink:#FFFFFF; --accent-soft:#DCEDE6; --accent-text:#17574A;
-  --warn-bg:#FBEFD3; --warn-fg:#6B4A05; --danger:#B3261E; --danger-bg:#FBE4E1; --ok-bg:#DFF1E4; --ok-fg:#1E5B32;
-  --scrim:rgba(16,22,20,.45); --shadow:0 10px 30px rgba(16,30,25,.18);
-  --gm:#3576B8; --gmb:#E6F0FA; --gmf:#1D4C7E; --gmt:#F4F8FD; --gf:#C95386; --gfb:#FBE8F0; --gff:#8A2D55; --gft:#FFF6FA;
+  --bg:#F5EFE3; --surface:#FCF9F2; --surface2:#EDE4D3; --ink:#1E1B16; --muted:#574F44; --faint:#71675A;
+  --line:#D8CEBE; --line2:#B8AD9B; --accent:#17463D; --accent-ink:#FFFFFF; --accent-soft:#DDE8E1; --accent-text:#17463D;
+  --gold:#A8843A; --gold-soft:#F3E9D2; --gold-text:#7A5E22;
+  --warn-bg:#F6EBCF; --warn-fg:#6B4A05; --danger:#B42318; --danger-bg:#FDECEA; --ok-bg:#E1EEE3; --ok-fg:#1E5B32;
+  --scrim:rgba(30,27,22,.45); --shadow:0 10px 30px rgba(30,27,22,.18);
+  --gm:#2463A6; --gmb:#E3EEF8; --gmf:#17457A; --gmt:#F1F6FB; --gf:#B53D70; --gfb:#F8E6EE; --gff:#7E2450; --gft:#FCF2F6;
+  --dk:#6B5B45; --dkb:#EFE8DA;
+  --ev-gio:#A8843A; --ev-tho:#B42318; --ev-sn:#2463A6; --ev-viec:#17463D;
   --k0:#2F7D6B; --k0b:#DCEFE8; --k0f:#17493E;
   --k1:#B5532E; --k1b:#F7E1D6; --k1f:#6E2C14;
   --k2:#5B54B0; --k2b:#E5E3F7; --k2f:#2F2A73;
@@ -33,21 +36,27 @@
   --r:12px; --hdr:56px; --tab:62px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#111715; --surface:#1A2320; --surface2:#222D29; --ink:#E6ECE8; --muted:#A3B0AA; --faint:#77847E;
-  --line:#2E3A36; --line2:#45534D; --accent:#5DBFA5; --accent-ink:#0D1F1A; --accent-soft:#1D3A33; --accent-text:#8FDCC6;
-  --warn-bg:#3A2E10; --warn-fg:#F2D48A; --danger:#F28B82; --danger-bg:#3D1C1A; --ok-bg:#163223; --ok-fg:#A7E3B8;
+  --bg:#12110E; --surface:#1C1A16; --surface2:#26231D; --ink:#F3EFE6; --muted:#B5ACA0; --faint:#958B7E;
+  --line:#363128; --line2:#4F483C; --accent:#3B8E7D; --accent-ink:#0F1412; --accent-soft:#1E332D; --accent-text:#7CC8B4;
+  --gold:#D4AF62; --gold-soft:#332A17; --gold-text:#E6C887;
+  --warn-bg:#3A2E10; --warn-fg:#F2D48A; --danger:#F87171; --danger-bg:#361717; --ok-bg:#163223; --ok-fg:#A7E3B8;
   --scrim:rgba(0,0,0,.6); --shadow:0 10px 30px rgba(0,0,0,.5);
-  --gm:#73A7DD; --gmb:#1A2B3E; --gmf:#C3DBF3; --gmt:#17212C; --gf:#E68DB3; --gfb:#3B1E2B; --gff:#F5C9DC; --gft:#241820;
+  --gm:#63A4E8; --gmb:#162433; --gmf:#C3DBF3; --gmt:#161E27; --gf:#E87CA8; --gfb:#301823; --gff:#F5C9DC; --gft:#21161B;
+  --dk:#B8A892; --dkb:#242019;
+  --ev-gio:#D4AF62; --ev-tho:#F87171; --ev-sn:#63A4E8; --ev-viec:#7CC8B4;
   --k0:#5DCAA5; --k0b:#173A32; --k0f:#BDEBDA; --k1:#F0997B; --k1b:#4A2416; --k1f:#F5C4B3;
   --k2:#A9A2EE; --k2b:#2B2858; --k2f:#D8D5FA; --k3:#E3B04B; --k3b:#3D2E0B; --k3f:#F5DFA6;
   --k4:#85B7EB; --k4b:#132F4A; --k4f:#C9DEF5; --k5:#ED93B1; --k5b:#4A1A30; --k5f:#F4C0D1;
   color-scheme:dark }}
 :root[data-theme="dark"]{
-  --bg:#111715; --surface:#1A2320; --surface2:#222D29; --ink:#E6ECE8; --muted:#A3B0AA; --faint:#77847E;
-  --line:#2E3A36; --line2:#45534D; --accent:#5DBFA5; --accent-ink:#0D1F1A; --accent-soft:#1D3A33; --accent-text:#8FDCC6;
-  --warn-bg:#3A2E10; --warn-fg:#F2D48A; --danger:#F28B82; --danger-bg:#3D1C1A; --ok-bg:#163223; --ok-fg:#A7E3B8;
+  --bg:#12110E; --surface:#1C1A16; --surface2:#26231D; --ink:#F3EFE6; --muted:#B5ACA0; --faint:#958B7E;
+  --line:#363128; --line2:#4F483C; --accent:#3B8E7D; --accent-ink:#0F1412; --accent-soft:#1E332D; --accent-text:#7CC8B4;
+  --gold:#D4AF62; --gold-soft:#332A17; --gold-text:#E6C887;
+  --warn-bg:#3A2E10; --warn-fg:#F2D48A; --danger:#F87171; --danger-bg:#361717; --ok-bg:#163223; --ok-fg:#A7E3B8;
   --scrim:rgba(0,0,0,.6); --shadow:0 10px 30px rgba(0,0,0,.5);
-  --gm:#73A7DD; --gmb:#1A2B3E; --gmf:#C3DBF3; --gmt:#17212C; --gf:#E68DB3; --gfb:#3B1E2B; --gff:#F5C9DC; --gft:#241820;
+  --gm:#63A4E8; --gmb:#162433; --gmf:#C3DBF3; --gmt:#161E27; --gf:#E87CA8; --gfb:#301823; --gff:#F5C9DC; --gft:#21161B;
+  --dk:#B8A892; --dkb:#242019;
+  --ev-gio:#D4AF62; --ev-tho:#F87171; --ev-sn:#63A4E8; --ev-viec:#7CC8B4;
   --k0:#5DCAA5; --k0b:#173A32; --k0f:#BDEBDA; --k1:#F0997B; --k1b:#4A2416; --k1f:#F5C4B3;
   --k2:#A9A2EE; --k2b:#2B2858; --k2f:#D8D5FA; --k3:#E3B04B; --k3b:#3D2E0B; --k3f:#F5DFA6;
   --k4:#85B7EB; --k4b:#132F4A; --k4f:#C9DEF5; --k5:#ED93B1; --k5b:#4A1A30; --k5f:#F4C0D1;
@@ -249,8 +258,8 @@ textarea.inp{height:auto;min-height:72px;padding:10px 12px}
 .ev .dd b{display:block;font-size:19px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums}
 .ev .dd small{font-size:12px;color:var(--faint)}
 .ev .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none}
-.ev.gio .ic{background:var(--warn-bg);color:var(--warn-fg)}
-.ev.sn .ic{background:var(--accent-soft);color:var(--accent-text)}
+.ev.gio .ic{background:var(--gold-soft);color:var(--ev-gio)}
+.ev.sn .ic{background:var(--gmb);color:var(--ev-sn)}
 .ev .tx{flex:1;min-width:0;line-height:1.3;display:flex;flex-direction:column}
 .ev .t1{font-size:15.5px;font-weight:500}
 .ev .t2{font-size:13.5px;color:var(--muted)}
@@ -272,9 +281,9 @@ textarea.inp{height:auto;min-height:72px;padding:10px 12px}
 .cal .c[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
 .cal .c[aria-pressed="true"] b,.cal .c[aria-pressed="true"] small{color:var(--accent-ink)}
 .cal .c[aria-pressed="true"] .dots i{background:var(--accent-ink)}
-.dg{--dot:#BA7517} .ds{--dot:var(--accent)} .dv{--dot:#7F77DD} .dt{--dot:#D4537E}
-.ev.tho .ic{background:#FBEAEA;color:#A32D2D}
-.ev.viec .ic{background:var(--surface2);color:var(--text)}
+.dg{--dot:var(--ev-gio)} .ds{--dot:var(--ev-sn)} .dv{--dot:var(--ev-viec)} .dt{--dot:var(--ev-tho)}
+.ev.tho .ic{background:var(--danger-bg);color:var(--ev-tho)}
+.ev.viec .ic{background:var(--accent-soft);color:var(--ev-viec)}
 .lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:10px 2px 0}
 .lg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--dot)}
 /* Lịch sử dòng họ */
@@ -314,18 +323,6 @@ a.btn{text-decoration:none;color:inherit}
 @media (min-width:900px){
   .wrap{padding-block:22px}
 }
-/* Điện thoại xoay ngang: thu gọn đầu trang và thanh tab để cây có chỗ */
-@media (orientation:landscape) and (max-height:520px){
-  :root{--hdr:44px;--tab:44px}
-  .ttl{font-size:16px}
-  .ib{width:40px;height:40px}
-  .tab{flex-direction:row;gap:6px;font-size:13px}
-  .tab .ico{width:20px!important;height:20px!important}
-  .tctl{padding-block:6px}
-  .seg button{padding:5px 10px}
-  .zb{width:34px;height:34px}
-  .tree{padding:12px 30px 40px}
-}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 /* ---- bản 9: cây ---- */
@@ -363,7 +360,7 @@ a.btn{text-decoration:none;color:inherit}
 .fkids .fc{width:auto;max-width:none;min-width:0}
 .sibs{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
 .sibs::-webkit-scrollbar{display:none}
-.sib{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none;width:66px;font-size:15px;font-weight:500;color:var(--text)}
+.sib{display:flex;flex-direction:column;align-items:center;gap:5px;flex:none;width:66px;font-size:15px;font-weight:500;color:var(--ink)}
 .sib.on .av{box-shadow:0 0 0 3px var(--accent)}
 .sib.on span{color:var(--accent-text);font-weight:700}
 .facts.card{display:grid;margin:0;padding:12px 14px;border-top:1px solid var(--line)}
@@ -432,7 +429,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:34px;background
 .pc-meta{color:var(--muted);font-size:15px;margin-top:2px}
 .pc-tags{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 .pc-acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;padding:14px 16px 4px}
-.pca{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 6px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:14px;font-weight:500;text-decoration:none}
+.pca{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 6px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-weight:500;text-decoration:none}
 .pca:hover{border-color:var(--line2)}
 .pca .ico{color:var(--accent-text)}
 .pca.call{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -441,7 +438,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:34px;background
 .pg{margin:8px 0}
 .pgl{display:block;font-size:13px;color:var(--faint);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
 .pgp{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-.pp{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;flex:none;font-size:13.5px;font-weight:500;color:var(--text)}
+.pp{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:64px;flex:none;font-size:13.5px;font-weight:500;color:var(--ink)}
 .pp span{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pp i{position:absolute;top:-2px;right:6px;font-style:normal;font-size:12px;color:var(--faint)}
 .pc-info{margin:8px 16px 18px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -464,7 +461,117 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:34px;background
 .tbox{position:relative}
 .tfloat{position:absolute;left:12px;bottom:12px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:6px 8px 6px 14px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .ckn{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}.ckn span{white-space:nowrap}.ckn select{flex:1;min-width:0}
-@media print{.tfloat{display:none!important}}
+@media print{.tfloat,.tfr,.fullx{display:none!important}}
+
+/* ================= v12: giao diện mới (giấy dó, xanh rêu, vàng đồng) ================= */
+/* Đầu trang: biểu tượng luôn kèm chữ */
+.ib.lb{width:auto;min-width:48px;height:48px;border-radius:12px;display:flex;flex-direction:column;gap:1px;padding:0 6px;font-size:11px;font-weight:500;color:var(--muted)}
+.ib.lb .ico{color:var(--ink)}
+.ttl{color:var(--accent-text)}
+.tab[aria-current="true"]{background:var(--surface2);border-radius:12px;font-weight:600}
+.tabs .tin{padding:4px 6px;gap:4px}
+/* Thẻ người đang xem */
+.rlc{background:var(--gold-soft);color:var(--gold-text);border:1px solid var(--gold)}
+.rlc.me{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.fmain .fav .av{--s:88px}
+.lknote{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin:8px 2px 0}
+/* Người đã mất: nâu trầm, trang nghiêm */
+.dead{--k:var(--dk);--kb:var(--dkb);--kf:var(--dk);--kt:var(--dkb)}
+.nd.dead,.fc.dead{background:linear-gradient(180deg,var(--dkb) 38%,var(--surface))}
+.mem{position:absolute;top:5px;right:6px;color:var(--dk);display:flex}
+.mem .ico{width:15px;height:15px}
+/* Ô người trên cây: rộng hơn, chữ to hơn; 4 trạng thái */
+.nd{width:136px;min-height:180px;border:2px solid var(--k,var(--line));border-radius:14px}
+.nd.gm,.nd.gf{background:linear-gradient(180deg,var(--kt) 38%,var(--surface))}
+.nd .nm{font-size:15px}
+.nd .yr{font-size:13px}
+.nd.anc{border-top:5px solid var(--gold)}
+.nd.me{border:3.5px solid var(--accent);box-shadow:0 0 0 3px rgba(23,70,61,.16)}
+.nd.me .av{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.nd.on{box-shadow:0 0 0 3px var(--gold)}
+.tree li::before,.tree li::after,.tree ul ul::before{border-color:var(--line2)}
+/* Cây thu nhỏ (≤ 0,75): chỉ còn ảnh, tên, năm; chữ bù cỡ để vẫn đọc được */
+.tree.mini .nd{min-height:0;padding:8px 6px 8px}
+.tree.mini .nd .sp,.tree.mini .nd .rl{display:none}
+.tree.mini .nd .nm{font-size:19px;min-height:0}
+.tree.mini .nd .yr{font-size:16px}
+.zb.lb{width:auto;padding:0 12px;gap:6px;display:flex;align-items:center;border-radius:999px;font-size:14px;font-weight:500}
+/* Toàn màn hình cho cây */
+body.full .hdr,body.full .tabs,body.full .tctl{display:none}
+body.full main{padding:0!important}
+.fullx{position:fixed;z-index:40;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 12px);display:none}
+body.full .fullx{display:inline-flex}
+.tfr{position:absolute;right:12px;bottom:12px;display:flex;gap:8px}
+.tfr .zb{height:44px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.tfull{display:none!important}
+body.full .tfr .tfull{display:none!important}
+/* Khung sửa: chia nhóm thành thẻ; nút Lưu luôn hiện ở đáy */
+.pform .fcol,.pform .fam-ed,.pform .more-f,.pform .ckrow{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.pform .fcols{gap:0 14px}
+.pform .fcol>.sec:first-child,.pform .fam-ed>.sec:first-child{margin-top:0}
+.pform .fld>span{font-size:15px;color:var(--muted)}
+.pform>.acts{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));margin:0 -18px calc(-18px - env(safe-area-inset-bottom,0px));padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--line);z-index:2}
+.pform>.acts .btn.pri{min-width:120px}
+/* Tìm kiếm */
+#q{height:52px;font-size:18px}
+mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px}
+/* Đăng nhập */
+.seal{border:2px solid var(--gold)}
+
+/* ===== Điện thoại xoay ngang (chiều cao hẹp): thanh tab thành thanh dọc trái, đầu trang 1 dòng ===== */
+@media (orientation:landscape) and (max-height:500px){
+  :root{--hdr:40px;--tab:0px;--rail:72px}
+  body{padding-left:calc(var(--rail) + env(safe-area-inset-left,0px))}
+  .gut{padding-left:16px;padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .ttl{font-size:16px}
+  .ib.lb{height:40px;flex-direction:row;gap:4px;font-size:13px}
+  .ib.lb .ico{width:20px;height:20px}
+  .tabs{top:0;bottom:0;right:auto;width:calc(var(--rail) + env(safe-area-inset-left,0px));border-top:0;border-right:1px solid var(--line);padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);z-index:25}
+  .tabs .tin{flex-direction:column;height:100%;max-width:none;padding:6px;gap:6px;justify-content:center}
+  .tab{flex:0 0 auto;min-height:64px;font-size:12px;gap:3px}
+  main{padding-bottom:16px}
+  .toast{bottom:16px}
+  .wrap{max-width:none;padding-block:10px}
+  /* Cây */
+  .tctl{padding-block:6px}
+  .seg button{padding:6px 10px}
+  .zb{width:40px;height:40px}
+  .tree{padding:12px 30px 40px}
+  .tfull{display:flex!important}
+  /* Tab Gia đình: 3 cột (cha mẹ + anh em, thông tin | người đang xem | vợ chồng, con) */
+  .fam .fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.15fr);align-items:start;gap:12px 16px}
+  .fam .ftree{display:contents}
+  .fam .fline{display:none}
+  .fam .frow.par{grid-column:1;grid-row:1;margin:0}
+  .fam .fside{grid-column:1;grid-row:2}
+  .fam .fmain{grid-column:2;grid-row:1/span 2;max-width:none}
+  .fam .frow.sps{grid-column:3;grid-row:1;margin:0}
+  .fam .fkids{grid-column:3;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fam .frow .fc{width:calc(50% - 5px);min-width:0}
+  .fam .fside .sec:first-child{margin-top:4px}
+  /* Lớp phủ: bảng trượt bên phải, cao hết màn hình */
+  .ov{justify-content:flex-end;align-items:stretch}
+  .sheet{max-height:none;height:100%;height:100dvh;border-radius:16px 0 0 16px;width:min(calc(100vw - var(--rail)),680px);max-width:none;
+    padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+  .sheet.pcard{width:max(45vw,380px)}
+  .pc-top{padding-top:18px}
+  .pform .fld{display:grid;grid-template-columns:140px minmax(0,1fr);align-items:center;gap:10px}
+  .pform .fld>span{padding:0}
+  .pform .fcols{grid-template-columns:minmax(0,1fr)}
+  .pform>.acts{margin-right:calc(-1 * max(18px,env(safe-area-inset-right,0px)));padding-right:max(18px,env(safe-area-inset-right,0px))}
+  /* Đăng nhập */
+  .login{padding-block:12px}
+}
+/* Máy ngang hẹp (iPhone SE…): Gia đình 2 cột */
+@media (orientation:landscape) and (max-height:500px) and (max-width:739px){
+  .fam .fgrid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+  .fam .frow.par{grid-column:1;grid-row:1}
+  .fam .fmain{grid-column:1;grid-row:2/span 2}
+  .fam .frow.sps{grid-column:2;grid-row:1}
+  .fam .fkids{grid-column:2;grid-row:2}
+  .fam .fside{grid-column:2;grid-row:3}
+}
+.maplk{color:var(--accent-text);display:inline-flex;align-items:center;gap:3px;margin-left:6px;text-underline-offset:3px}
 </style>
 
 </head>
@@ -512,6 +619,9 @@ const I = {
   cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
   x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  fit:'<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',
+  full:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  mem:'<path d="M12 2c1.5 2 2 3.5 2 5a2 2 0 1 1-4 0c0-1.5.5-3 2-5Z"/><rect x="9" y="10" width="6" height="11" rx="1"/><path d="M7 21h10"/>',
   cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',
   key:'<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3"/>',
@@ -979,6 +1089,8 @@ let rsT; addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(
 function render(keepScroll){
   const app = $('#app');
   if (!S.me){ app.innerHTML = loginHTML(); return; }
+  if (S.full && S.view !== 'tree'){ S.full = false; try { if (document.fullscreenElement) document.exitFullscreen(); } catch(e){} }
+  document.body.classList.toggle('full', !!S.full);
   const y = scrollY;
   app.innerHTML = headerHTML() + `<main id="main">${viewHTML()}</main>` + tabsHTML();
   if (keepScroll) scrollTo(0, y);
@@ -993,8 +1105,8 @@ function go(view, focus){ if (focus) { S.focus = focus; store.set('gp_focus', fo
 
 function headerHTML(){
   return `<header class="hdr"><div class="hin gut"><button class="ttl" data-act="home">${esc(S.title)}</button>
-  <button class="ib" data-act="search" aria-label="Tìm người">${ic('search')}</button>
-  <button class="ib" data-act="menu" aria-label="Mở menu">${ic('menu')}</button></div></header>`;
+  <button class="ib lb" data-act="search" aria-label="Tìm người">${ic('search')}<span>Tìm</span></button>
+  <button class="ib lb" data-act="menu" aria-label="Mở menu">${ic('menu')}<span>Menu</span></button></div></header>`;
 }
 function tabsHTML(){
   const t = (v, n, label) => `<button class="tab" data-act="tab" data-v="${v}" aria-current="${S.view === v}">${ic(n, 24)}${label}</button>`;
@@ -1013,12 +1125,10 @@ function banners(){
   if (S.me.vaiTro === 'bientap') b += S.entryMode ? `<div class="banner" style="background:var(--ok-bg);color:var(--ok-fg)">Bạn đang nhập liệu cho ${esc(chiName(S.me.chi))}.</div>` : `<div class="banner">Giai đoạn nhập liệu đã đóng. Bạn chỉ xem được.</div>`;
   return b;
 }
-function rowHTML(p, sub){
-  return `<button class="row" data-act="focus" data-id="${p.id}">${av(p, 48)}<span class="tx"><span class="nm">${esc(p.hoTen)}</span><br><span class="sb">${sub}</span></span>${ic('chev')}</button>`;
+function rowHTML(p, sub, nm){
+  return `<button class="row" data-act="focus" data-id="${p.id}">${av(p, 48)}<span class="tx"><span class="nm">${nm || esc(p.hoTen)}</span><br><span class="sb">${sub}</span></span>${ic('chev')}</button>`;
 }
 function subLine(p, rel){ const bits = []; if (rel) bits.push(rel); const y = years(p); if (y) bits.push(y); if (!p.conSong) bits.push('<span class="tag">Đã mất</span>'); return bits.join(' · '); }
-
-/* Dạng 1 */
 
 /* ---------- tab Gia đình ---------- */
 function familyHTML(){
@@ -1060,7 +1170,7 @@ function familyHTML(){
   h += `</div><div class="fside">`;
   if (sibs.length){ const all = [...sibs, p].sort((a, b) => byBirth(a.id, b.id));
     h += `<div class="sec">Anh chị em</div><div class="sibs">${all.map(x => `<button class="sib${x.id === p.id ? ' on' : ''}" data-act="focus" data-id="${x.id}">${av(x, 52)}<span>${esc(shortName(x))}</span></button>`).join('')}</div>`; }
-  if (facts.length) h += `<div class="sec">Thông tin</div><dl class="facts card">${facts.map(f => `<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl>`;
+  if (facts.length) h += `<div class="sec">Thông tin</div><dl class="facts card">${facts.map(f => `<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl>${facts.some(f => f[1].includes('class="lk"')) ? `<p class="lknote">${ic('lock', 14)}Mục có ổ khóa: chỉ gia đình xem</p>` : ''}`;
   h += accLine(p);
   return h + `</div></div></div>`;
 }
@@ -1074,8 +1184,6 @@ function accLine(p){
 }
 function shortName(p){ const w = p.hoTen.trim().split(/\s+/); const t = w[w.length - 1] || p.hoTen;
   if (p._doi === 1 && !p.ngoaiToc) return 'Cụ ' + t; return t; }
-
-/* Dạng 4 */
 
 /* ---------- tab Cây ---------- */
 function treeRoots(){
@@ -1099,7 +1207,7 @@ function treeHTML(){
     let ch = '';
     if (kids.length){ ch = d >= maxD ? `<ul><li><button class="more" data-act="tfocus" data-id="${kids[0].id}">+ ${countDesc(p.id)} người</button></li></ul>` : `<ul>${kids.map(k => li(k, d + 1)).join('')}</ul>`; }
     const rl = relLabel(p.id);
-    return `<li><button class="nd ${gc(p)}${p.id === S.focus ? ' on' : ''}${p.id === me ? ' me' : anc.has(p.id) ? ' anc' : ''}" data-act="tfocus" data-id="${p.id}"><span class="gsym" aria-label="${p.gioiTinh === 'nu' ? 'Nữ' : 'Nam'}">${gs(p)}</span>${av(p, 40)}<span class="nm">${esc(p.hoTen)}</span><span class="yr">${esc(years(p).replace('Sinh ', ''))}${loaiTag(p) ? ' · ' + loaiTag(p) : ''}</span>${rl ? `<span class="rl">${esc(rl)}</span>` : ''}${sp(p)}${ngoai}</button>${ch}</li>`;
+    return `<li><button class="nd ${gc(p)}${p.conSong ? '' : ' dead'}${p.id === S.focus ? ' on' : ''}${p.id === me ? ' me' : anc.has(p.id) ? ' anc' : ''}" data-act="tfocus" data-id="${p.id}"><span class="gsym" aria-label="${p.gioiTinh === 'nu' ? 'Nữ' : 'Nam'}">${gs(p)}</span>${p.conSong ? '' : `<span class="mem" aria-label="Đã mất">${ic('mem', 15)}</span>`}${av(p, 40)}<span class="nm">${esc(p.hoTen)}</span><span class="yr">${esc(years(p).replace('Sinh ', ''))}${loaiTag(p) ? ' · ' + loaiTag(p) : ''}</span>${rl ? `<span class="rl">${esc(rl)}</span>` : ''}${sp(p)}${ngoai}</button>${ch}</li>`;
   }
   const f = P(S.focus);
   return `<div class="tctl gut"><div class="seg" role="group" aria-label="Phạm vi cây">
@@ -1109,11 +1217,27 @@ function treeHTML(){
     <button class="zb" data-act="zoom" data-z="-1" aria-label="Thu nhỏ">${ic('zout', 20)}</button>
     <button class="zb" data-act="zoom" data-z="1" aria-label="Phóng to">${ic('zin', 20)}</button>
     ${me ? `<button class="zb tome" data-act="tome" aria-label="Về tôi">${ic('me', 20)}<span>Về tôi</span></button>` : `<button class="zb" data-act="center" aria-label="Về người đang xem">${ic('target', 20)}</button>`}</div>
-    <div class="tbox"><div class="twrap" id="twrap"><div class="tree" id="tree" style="zoom:${treeZoom()}"><ul>${roots.map(r => li(r, 0)).join('')}</ul></div></div><div class="tfloat">${hoKhacSw()}</div></div>`;
+    <div class="tbox"><div class="twrap" id="twrap"><div class="tree${treeZoom() <= 0.75 ? ' mini' : ''}" id="tree" style="zoom:${treeZoom()}"><ul>${roots.map(r => li(r, 0)).join('')}</ul></div></div><div class="tfloat">${hoKhacSw()}</div>
+      <div class="tfr"><button class="zb lb" data-act="fit">${ic('fit', 18)}Cả cây</button>${isPhone() ? `<button class="zb lb tfull" data-act="full">${ic('full', 18)}Toàn màn hình</button>` : ''}</div></div>
+    <button class="btn pri fullx" data-act="full">${ic('x', 18)}Thoát toàn màn hình</button>`;
 }
+// Vừa màn hình: tính tỉ lệ theo khung thật (thay mức cố định), thu nhỏ thì dùng ô gọn
+function fitTree(){ const w = $('#twrap'), tr = $('#tree'); if (!w || !tr) return;
+  // đo ở tỉ lệ 1, bỏ min-width để lấy đúng kích thước nội dung (ul có thể rộng hơn khung .tree)
+  const calc = mini => { tr.classList.toggle('mini', mini); tr.style.zoom = 1; tr.style.minWidth = '0';
+    const u = tr.firstElementChild, cs = getComputedStyle(tr), W = Math.max(tr.scrollWidth, u.scrollWidth + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight)), Hh = tr.scrollHeight;
+    tr.style.minWidth = ''; return Math.min(1, (w.clientWidth - 8) / W, (w.clientHeight - 8) / Hh); };
+  let z = calc(false); if (z <= 0.75) z = calc(true);
+  S.zoom = Math.max(0.35, Math.floor(z * 20) / 20); S.zoomUser = true; tr.style.zoom = S.zoom; tr.classList.toggle('mini', S.zoom <= 0.75);
+  requestAnimationFrame(() => { w.scrollLeft = (w.scrollWidth - w.clientWidth) / 2; w.scrollTop = 0; }); }
+// Toàn màn hình cho cây: ẩn đầu trang, thanh tab; Android dùng thêm chế độ toàn màn hình của trình duyệt (iPhone không có)
+function toggleFull(){ S.full = !S.full; document.body.classList.toggle('full', S.full);
+  try { if (S.full) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); } catch(e){}
+  setTimeout(() => { sizeTree(); centerTree(); }, 80); }
 function treeZoom(){ return S.zoomUser ? S.zoom : (isPhone() && isLand() ? 0.72 : 1); }
 function sizeTree(){ const w = $('#twrap'); if (!w) return;
-  const tabH = ($('.tabs') || {}).offsetHeight || 62; w.style.height = Math.max(260, innerHeight - w.getBoundingClientRect().top - tabH) + 'px'; }
+  const tb = $('.tabs'), tabH = document.body.classList.contains('full') || !tb || tb.offsetWidth < innerWidth / 2 ? 0 : tb.offsetHeight;   // thanh dọc (máy ngang) hoặc toàn màn hình: không trừ
+  w.style.height = Math.max(260, innerHeight - w.getBoundingClientRect().top - tabH) + 'px'; }
 function centerTree(){ const w = $('#twrap'), el = w && w.querySelector('.nd.on'); if (!el) return;
   const wr = w.getBoundingClientRect(), r = el.getBoundingClientRect();
   w.scrollLeft += (r.left + r.width / 2) - (wr.left + wr.width / 2); w.scrollTop += (r.top + r.height / 2) - (wr.top + wr.height / 3); }
@@ -1130,8 +1254,6 @@ function afterTree(keep){
   const w = TDW = $('#twrap');
   w.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; TD = { x:e.clientX, y:e.clientY, l:w.scrollLeft, t:w.scrollTop, moved:false }; });
 }
-
-/* Dạng 5 */
 
 /* ---------- tab Thời gian ---------- */
 function timeHTML(){
@@ -1703,7 +1825,14 @@ function searchRes(q){
   if (!k) return `<p class="thint">Gõ một phần tên, không cần dấu. Thêm năm sinh để lọc, ví dụ "van 1963".</p>`;
   if (!ppl.length) return `<p class="thint">Không thấy ai có tên như vậy.</p>`;
   return ppl.slice(0, 40).map(p => { const par = clanParent(p) || spouses(p)[0];
-    return rowHTML(p, subLine(p, `Đời ${p._doi}${par ? (p.ngoaiToc && !clanParent(p) ? ' · vợ/chồng của ' : ' · con ') + esc(par.hoTen) : ''}`)); }).join('');
+    return rowHTML(p, subLine(p, `Đời ${p._doi}${par ? (p.ngoaiToc && !clanParent(p) ? ' · vợ/chồng của ' : ' · con ') + esc(par.hoTen) : ''}`), hlName(p.hoTen, w)); }).join('');
+}
+// Tô đậm phần tên khớp từ khóa (so không dấu; fold giữ nguyên độ dài chuỗi NFC)
+function hlName(n, w){ n = String(n).normalize('NFC'); const f = fold(n), on = new Array(n.length).fill(false);
+  w.forEach(x => { let i = f.indexOf(x); while (x && i >= 0){ for (let j = i; j < i + x.length; j++) on[j] = true; i = f.indexOf(x, i + 1); } });
+  if (f.length !== n.length) return esc(n);
+  let h = '', m = false; for (let i = 0; i < n.length; i++){ if (on[i] !== m){ h += on[i] ? '<mark>' : '</mark>'; m = on[i]; } h += esc(n[i]); }
+  return h + (m ? '</mark>' : '');
 }
 
 /* Biểu mẫu thêm, sửa */
@@ -1747,7 +1876,7 @@ function formHTML(){
     if (yt - ly0 <= 3) tho = `<label class="fld"><span>Mừng thọ ${t} (Tết ${yt})</span><select class="inp" id="f_tho" data-t="${t}">${[['', 'Đúng năm'], ['1', 'Dời sang năm sau'], ['2', 'Dời 2 năm'], ['x', 'Không tổ chức']].map(([v, l]) => opt(v, l, cur2)).join('')}</select></label>`; }
   const sn = splitDate(d.ngaySinh), mt = splitDate(d.ngayMat), gi = splitDate(d.ngayGio);
   return `<form data-form="person" class="pform" novalidate><div class="fhead"><div><h2>${title}</h2><p class="sub">${sub}</p></div><button type="button" class="ib" data-act="close" aria-label="Đóng">${ic('x')}</button></div>${S.form.err ? `<div class="err">${esc(S.form.err)}</div>` : ''}
-    <div class="fcols"><div class="fcol">
+    <div class="fcols"><div class="fcol"><div class="sec">Thông tin chính</div>
       <div class="ph"><span class="pv" id="pv">${cur ? `<img src="${cur}" alt="">` : ic('cam', 28)}</span><span class="bts">
         <span class="btn sm filebtn">${ic('cam', 18)}Chụp ảnh<input type="file" accept="image/*" capture="environment" data-photo aria-label="Chụp ảnh"></span>
         <span class="btn sm filebtn">${ic('img', 18)}Chọn ảnh<input type="file" accept="image/*" data-photo aria-label="Chọn ảnh từ máy"></span></span></div>
@@ -1756,7 +1885,7 @@ function formHTML(){
       <div class="two"><label class="fld"><span>Giới tính</span>${genderSel('f_gt', d.gioiTinh)}</label>
         <label class="fld"><span>Tình trạng</span><select class="inp" id="f_cs">${opt('1', 'Còn sống', d.conSong ? '1' : '0')}${opt('0', 'Đã mất', d.conSong ? '1' : '0')}</select></label></div>
       ${mother}
-    </div><div class="fcol">
+    </div><div class="fcol"><div class="sec">Ngày tháng, nơi ở</div>
       <div class="fld"><span>Ngày sinh</span>${dateSel('f_sn', sn[0], sn[1], d.namSinh || sn[2])}</div>
       <div id="livF" ${d.conSong ? '' : 'hidden'}>
         <label class="fld"><span>Điện thoại</span><input class="inp" id="f_dienThoai" inputmode="tel" value="${esc(d.dienThoai)}"></label>
@@ -1895,7 +2024,9 @@ document.addEventListener('click', async e => {
     case 'tome': { const me = myId(); if (!me) break; S.focus = me; S.flash = me; store.set('gp_focus', me); render(); break; }
     case 'lfocus': if (id === S.focus) go('family'); else { S.focus = id; store.set('gp_focus', id); render(true); } break;
     case 'tmode': S.treeMode = t.dataset.m; render(); break;
-    case 'zoom': S.zoom = Math.min(1.6, Math.max(0.4, Math.round((treeZoom() + 0.2 * +t.dataset.z) * 10) / 10)); S.zoomUser = true; { const tr = $('#tree'); if (tr) tr.style.zoom = S.zoom; requestAnimationFrame(centerTree); } break;
+    case 'zoom': S.zoom = Math.min(1.6, Math.max(0.4, Math.round((treeZoom() + 0.2 * +t.dataset.z) * 10) / 10)); S.zoomUser = true; { const tr = $('#tree'); if (tr){ tr.style.zoom = S.zoom; tr.classList.toggle('mini', S.zoom <= 0.75); } requestAnimationFrame(centerTree); } break;
+    case 'fit': fitTree(); break;
+    case 'full': toggleFull(); break;
     case 'center': centerTree(); break;
     case 'search': S.overlay = 'search'; renderOverlay(); break;
     case 'menu': S.overlay = 'menu'; renderOverlay(); break;
