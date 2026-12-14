@@ -518,6 +518,17 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px}
 /* Đăng nhập */
 .seal{border:2px solid var(--gold)}
 
+/* Tab Gia đình: cha mẹ trên; người chính + vợ/chồng (ô nhỏ) cùng hàng; thông tin; con dưới */
+.fpair{display:flex;gap:10px;align-items:flex-start;justify-content:center;width:100%;max-width:560px}
+.fpair .fmain{flex:1 1 auto;min-width:0;max-width:440px}
+.fsps{display:flex;flex-direction:column;gap:8px;flex:0 0 auto;width:112px}
+.fsps .fc{width:100%;min-width:0;max-width:none;padding:10px 4px 8px}
+.fsps .fc .nm{font-size:14px}
+.finfo{width:100%;max-width:560px;margin-top:4px}
+.fkw{width:100%}
+.fkw .sec{text-align:left}
+.fam .facts{margin:0}
+@media (max-width:360px){.fsps{width:96px}}
 /* ===== Điện thoại xoay ngang (chiều cao hẹp): thanh tab thành thanh dọc trái, đầu trang 1 dòng ===== */
 @media (orientation:landscape) and (max-height:500px){
   :root{--hdr:40px;--tab:0px;--rail:72px}
@@ -538,17 +549,20 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px}
   .zb{width:40px;height:40px}
   .tree{padding:12px 30px 40px}
   .tfull{display:flex!important}
-  /* Tab Gia đình: 3 cột (cha mẹ + anh em, thông tin | người đang xem | vợ chồng, con) */
+  /* Tab Gia đình: 3 cột (cha mẹ, anh em | người chính + vợ/chồng | thông tin, con) */
   .fam .fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.15fr);align-items:start;gap:12px 16px}
   .fam .ftree{display:contents}
   .fam .fline{display:none}
   .fam .frow.par{grid-column:1;grid-row:1;margin:0}
   .fam .fside{grid-column:1;grid-row:2}
-  .fam .fmain{grid-column:2;grid-row:1/span 2;max-width:none}
-  .fam .frow.sps{grid-column:3;grid-row:1;margin:0}
-  .fam .fkids{grid-column:3;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fam .fpair{grid-column:2;grid-row:1/span 2;flex-direction:column;align-items:stretch}
+  .fam .fpair .fsps{flex-direction:row;width:auto}
+  .fam .fpair .fsps .fc{width:calc(50% - 5px)}
+  .fam .finfo{grid-column:3;grid-row:1;margin:0}
+  .fam .fkw{grid-column:3;grid-row:2}
+  .fam .fkids{grid-template-columns:repeat(2,minmax(0,1fr))}
   .fam .frow .fc{width:calc(50% - 5px);min-width:0}
-  .fam .fside .sec:first-child{margin-top:4px}
+  .fam .fside .sec:first-child,.fam .finfo .sec:first-child{margin-top:4px}
   /* Lớp phủ: bảng trượt bên phải, cao hết màn hình */
   .ov{justify-content:flex-end;align-items:stretch}
   .sheet{max-height:none;height:100%;height:100dvh;border-radius:16px 0 0 16px;width:min(calc(100vw - var(--rail)),680px);max-width:none;
@@ -564,14 +578,18 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px}
 }
 /* Máy ngang hẹp (iPhone SE…): Gia đình 2 cột */
 @media (orientation:landscape) and (max-height:500px) and (max-width:739px){
-  .fam .fgrid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+  .fam .fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .fam .frow.par{grid-column:1;grid-row:1}
-  .fam .fmain{grid-column:1;grid-row:2/span 2}
-  .fam .frow.sps{grid-column:2;grid-row:1}
-  .fam .fkids{grid-column:2;grid-row:2}
+  .fam .fpair{grid-column:1;grid-row:2/span 3}
+  .fam .finfo{grid-column:2;grid-row:1}
+  .fam .fkw{grid-column:2;grid-row:2}
   .fam .fside{grid-column:2;grid-row:3}
 }
 .maplk{color:var(--accent-text);display:inline-flex;align-items:center;gap:3px;margin-left:6px;text-underline-offset:3px}
+
+.twrap{touch-action:pan-x pan-y}
+.fline:has(+ .fpair.has){display:none}
+@media (min-width:900px){.wrap.fam{max-width:1000px}.fam .fgrid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
 </style>
 
 </head>
@@ -749,8 +767,11 @@ function markHo(){ const memo = {}, sur = x => fold(String(x.hoTen || '').trim()
     return memo[p.id] = r; };
   S.list.forEach(p => { p._ho = f(p, 0); }); }
 // Hiện trên cây, lịch, thời gian: người trong họ, gia đình mình, và họ khác khi người xem bật
-const hien = p => !!p && (S.hoKhac || p._ho || inFam(p));
-const hoKhacSw = () => `<label class="hks"><span>Họ khác</span><button class="sw" role="switch" aria-checked="${!!S.hoKhac}" aria-label="Hiện người họ khác" data-act="hokhac"></button></label>`;
+// Nút gạt "Họ khác" chỉ dành cho nam giới trong họ (và quản trị chưa gắn với người nào).
+// Dâu, rể, con gái, cháu ngoại… luôn thấy đủ cả nhà, tránh cảm giác bị tách ra.
+const coSwHo = () => { const me = P(myId()); return me ? !!(me._ho && !me.ngoaiToc && me.gioiTinh !== 'nu') : isAdmin(); };
+const hien = p => !!p && (!coSwHo() || S.hoKhac || p._ho || inFam(p));
+const hoKhacSw = () => !coSwHo() ? '' : `<label class="hks"><span>Họ khác</span><button class="sw" role="switch" aria-checked="${!!S.hoKhac}" aria-label="Hiện người họ khác" data-act="hokhac"></button></label>`;
 function byBirth(a, b){ const A = P(a), B = P(b);
   const ya = num(A.namSinh, 0), yb = num(B.namSinh, 0), ta = num(A.thuTu, 0), tb = num(B.thuTu, 0);
   if (ya && yb && ya !== yb) return ya - yb;          // tự xếp theo năm sinh
@@ -1165,12 +1186,14 @@ function familyHTML(){
     ${tags.length || rl ? `<div class="tags">${rl ? `<span class="rlc${rl === 'Tôi' ? ' me' : ''}">${esc(rl === 'Tôi' ? 'Tôi' : rl + ' của bạn')}</span>` : ''}${tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>` : ''}
     <div class="acts">${tel ? `<a class="btn pri" href="tel:${esc(tel)}">${ic('phone', 18)}Gọi điện</a>` : ''}<button class="btn sm" data-act="xh" data-id="${p.id}">Gọi thế nào?</button></div>
     ${canEdit(p) ? `<button class="addl" data-act="edit" data-id="${p.id}">${ic('plus', 16)}Thêm ${p.gioiTinh === 'nu' ? 'chồng' : 'vợ'}, con</button>` : ''}</section>`;
-  if (sps.length) h += `<div class="frow sps">${sps.map(x => mini(x, voLabel(x) || (x.gioiTinh === 'nu' ? 'Vợ' : 'Chồng'))).join('')}</div>`;
-  if (kids.length) h += `<div class="fline"></div><div class="fkids">${kids.map(x => mini(x, [loaiTag(x), kidsOf(x.id).length ? kidsOf(x.id).length + ' con' : ''].filter(Boolean).join(' · '))).join('')}</div>`;
+  // Vợ/chồng: ô nhỏ đứng cạnh người chính
+  h = h.replace('<section class="fmain', '<div class="fpair' + (sps.length ? ' has' : '') + '"><section class="fmain');
+  h += (sps.length ? `<div class="fsps">${sps.map(x => mini(x, voLabel(x) || (x.gioiTinh === 'nu' ? 'Vợ' : 'Chồng'))).join('')}</div>` : '') + `</div>`;
+  if (facts.length) h += `<div class="finfo"><div class="sec">Thông tin</div><dl class="facts card">${facts.map(f => `<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl>${facts.some(f => f[1].includes('class="lk"')) ? `<p class="lknote">${ic('lock', 14)}Mục có ổ khóa: chỉ gia đình xem</p>` : ''}</div>`;
+  if (kids.length) h += `<div class="fkw"><div class="sec">Các con (${kids.length})</div><div class="fkids">${kids.map(x => mini(x, [loaiTag(x), kidsOf(x.id).length ? kidsOf(x.id).length + ' con' : ''].filter(Boolean).join(' · '))).join('')}</div></div>`;
   h += `</div><div class="fside">`;
   if (sibs.length){ const all = [...sibs, p].sort((a, b) => byBirth(a.id, b.id));
     h += `<div class="sec">Anh chị em</div><div class="sibs">${all.map(x => `<button class="sib${x.id === p.id ? ' on' : ''}" data-act="focus" data-id="${x.id}">${av(x, 52)}<span>${esc(shortName(x))}</span></button>`).join('')}</div>`; }
-  if (facts.length) h += `<div class="sec">Thông tin</div><dl class="facts card">${facts.map(f => `<dt>${f[0]}</dt><dd>${f[1]}</dd>`).join('')}</dl>${facts.some(f => f[1].includes('class="lk"')) ? `<p class="lknote">${ic('lock', 14)}Mục có ổ khóa: chỉ gia đình xem</p>` : ''}`;
   h += accLine(p);
   return h + `</div></div></div>`;
 }
@@ -1217,7 +1240,7 @@ function treeHTML(){
     <button class="zb" data-act="zoom" data-z="-1" aria-label="Thu nhỏ">${ic('zout', 20)}</button>
     <button class="zb" data-act="zoom" data-z="1" aria-label="Phóng to">${ic('zin', 20)}</button>
     ${me ? `<button class="zb tome" data-act="tome" aria-label="Về tôi">${ic('me', 20)}<span>Về tôi</span></button>` : `<button class="zb" data-act="center" aria-label="Về người đang xem">${ic('target', 20)}</button>`}</div>
-    <div class="tbox"><div class="twrap" id="twrap"><div class="tree${treeZoom() <= 0.75 ? ' mini' : ''}" id="tree" style="zoom:${treeZoom()}"><ul>${roots.map(r => li(r, 0)).join('')}</ul></div></div><div class="tfloat">${hoKhacSw()}</div>
+    <div class="tbox"><div class="twrap" id="twrap"><div class="tree${treeZoom() <= 0.75 ? ' mini' : ''}" id="tree" style="zoom:${treeZoom()}"><ul>${roots.map(r => li(r, 0)).join('')}</ul></div></div>${hoKhacSw() ? `<div class="tfloat">${hoKhacSw()}</div>` : ''}
       <div class="tfr"><button class="zb lb" data-act="fit">${ic('fit', 18)}Cả cây</button>${isPhone() ? `<button class="zb lb tfull" data-act="full">${ic('full', 18)}Toàn màn hình</button>` : ''}</div></div>
     <button class="btn pri fullx" data-act="full">${ic('x', 18)}Thoát toàn màn hình</button>`;
 }
@@ -1253,6 +1276,37 @@ function afterTree(keep){
   w0.addEventListener('scroll', () => { S.tScroll = [w0.scrollLeft, w0.scrollTop]; }, { passive:true });
   const w = TDW = $('#twrap');
   w.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; TD = { x:e.clientX, y:e.clientY, l:w.scrollLeft, t:w.scrollTop, moved:false }; });
+  treeGestures(w);
+}
+// Phóng/thu quanh một điểm (ngón tay, con trỏ): điểm đó đứng yên trên màn hình
+function zoomAt(z, cx, cy){ const w = $('#twrap'), tr = $('#tree'); if (!w || !tr) return;
+  const z0 = treeZoom(); z = Math.min(1.6, Math.max(0.35, z)); if (Math.abs(z - z0) < 0.005) return;
+  const r = w.getBoundingClientRect(), px = cx - r.left, py = cy - r.top, x = (w.scrollLeft + px) / z0, y = (w.scrollTop + py) / z0;
+  S.zoom = Math.round(z * 100) / 100; S.zoomUser = true; tr.style.zoom = S.zoom; tr.classList.toggle('mini', S.zoom <= 0.75);
+  w.scrollLeft = x * S.zoom - px; w.scrollTop = y * S.zoom - py; }
+// Cử chỉ: chụm/mở 2 ngón; chạm 2 lần (hoặc bấm đúp chuột) vào chỗ trống để phóng to tại đó; Ctrl + lăn chuột
+function treeGestures(w){
+  const blank = t => !t.closest('.nd, button, a');
+  const step = (e, x, y) => { const z0 = treeZoom(); zoomAt(z0 >= 1.45 ? 0.72 : z0 * 1.5, x, y); };
+  w.addEventListener('dblclick', e => { if (blank(e.target)){ e.preventDefault(); step(e, e.clientX, e.clientY); } });
+  w.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoomAt(treeZoom() * Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY); }, { passive:false });
+  let pin = null, lastTap = null, raf = 0;
+  const d = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  w.addEventListener('touchstart', e => {
+    if (e.touches.length === 2){ const [a, b] = e.touches; pin = { d:d(a, b), z:treeZoom() }; lastTap = null; }
+  }, { passive:true });
+  w.addEventListener('touchmove', e => {
+    if (!pin || e.touches.length !== 2) return; e.preventDefault();
+    const [a, b] = e.touches, cx = (a.clientX + b.clientX) / 2, cy = (a.clientY + b.clientY) / 2, z = pin.z * d(a, b) / pin.d;
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(() => zoomAt(z, cx, cy));
+  }, { passive:false });
+  w.addEventListener('touchend', e => {
+    if (pin){ if (e.touches.length < 2){ pin = null; w.dataset.dragged = '1'; setTimeout(() => delete w.dataset.dragged, 350); } return; }
+    if (e.changedTouches.length !== 1 || e.touches.length) return;
+    const t = e.changedTouches[0], now = Date.now();
+    if (lastTap && now - lastTap.t < 320 && Math.hypot(t.clientX - lastTap.x, t.clientY - lastTap.y) < 30 && blank(e.target)){ e.preventDefault(); lastTap = null; step(e, t.clientX, t.clientY); }
+    else lastTap = { t:now, x:t.clientX, y:t.clientY };
+  }, { passive:false });
 }
 
 /* ---------- tab Thời gian ---------- */
@@ -1567,14 +1621,14 @@ function logHTML(l, i){
   return `<div class="log"><b style="font-weight:500">${esc(l.ai)}</b> · ${esc(HD[l.hd] || l.hd)} ${esc(l.ten || '')}${body}<small>${esc(fmtTime(l.t))}</small>${act ? `<div class="hedit">${act}</div>` : ''}</div>`; }
 const HD = { cham:'Chậm', loi_may_chu:'Lỗi máy chủ', khoi_phuc:'Khôi phục', sao_luu:'Sao lưu', loi:'Lỗi trên máy', them:'Thêm', sua:'Sửa', xoa:'Xóa', anh:'Đổi ảnh', mo_nhap_lieu:'Mở nhập liệu', dong_nhap_lieu:'Đóng nhập liệu', tao_tai_khoan:'Tạo tài khoản', sua_tai_khoan:'Sửa tài khoản', khoa_tam:'Khóa tạm', doi_mat_khau:'Đổi mật khẩu', dang_nhap:'Đăng nhập', lich_su:'Sửa lịch sử họ', tuy_chon:'Đổi tùy chọn' };
 function bulkCands(){ const has = {}; (S.users || []).forEach(u => { if (u.nguoiId) has[u.nguoiId] = 1; });
-  return S.list.filter(p => p.conSong && !p.ngoaiToc && p.hoTen !== 'Khuyết danh' && !has[p.id]).sort((a, b) => a._doi - b._doi || num(a.namSinh, 9999) - num(b.namSinh, 9999)); }
+  return S.list.filter(p => p.conSong && p.hoTen !== 'Khuyết danh' && !has[p.id]).sort((a, b) => a._doi - b._doi || num(a.namSinh, 9999) - num(b.namSinh, 9999)); }
 function bulkHTML(){
   if (S.users === null) return '';
   const c = bulkCands(), nAcc = (S.users || []).filter(u => u.nguoiId).length;
-  // Mặc định chọn người trong họ (markHo), từ 16 tuổi; cháu ngoại họ khác để admin tự chọn
-  if (!S.bulkSel) S.bulkSel = Object.fromEntries(c.map(p => [p.id, (!num(p.namSinh, 0) || NOW_Y - num(p.namSinh) >= 16) && p._ho]));
+  // Mặc định chọn mọi thành viên còn sống từ 16 tuổi (cả dâu, rể, cháu ngoại); quản trị bỏ chọn nếu cần
+  if (!S.bulkSel) S.bulkSel = Object.fromEntries(c.map(p => [p.id, !num(p.namSinh, 0) || NOW_Y - num(p.namSinh) >= 16]));
   const n = c.filter(p => S.bulkSel[p.id]).length;
-  return `<div class="panel"><p class="thint" style="margin:0 0 8px">Đã cấp ${nAcc} tài khoản${nAcc ? ` (${(S.users || []).filter(u => u.nguoiId && u.macDinh).length} người chưa đổi mật khẩu ${MK_MD})` : ''}. Còn ${c.length} người họ Nguyễn còn sống chưa có tài khoản (mặc định chọn người từ 16 tuổi).
+  return `<div class="panel"><p class="thint" style="margin:0 0 8px">Đã cấp ${nAcc} tài khoản${nAcc ? ` (${(S.users || []).filter(u => u.nguoiId && u.macDinh).length} người chưa đổi mật khẩu ${MK_MD})` : ''}. Còn ${c.length} người còn sống chưa có tài khoản, gồm cả dâu, rể, cháu ngoại (mặc định chọn người từ 16 tuổi).
     Mỗi người một tài khoản, sửa được gia đình mình: bản thân, vợ/chồng, con cháu.</p>
     ${nAcc ? `<div class="acts" style="justify-content:flex-start;margin:0 0 8px"><button class="btn sm pri" data-act="acclist">${ic('print', 16)}Danh sách tài khoản</button></div>` : ''}
     ${c.length ? `<div class="acts" style="justify-content:flex-start;margin:0"><button class="btn sm" data-act="bulkopen">${S.bulkOpen ? 'Thu gọn' : 'Xem, bỏ chọn'}</button><button class="btn sm pri" data-act="bulkgo"${n ? '' : ' disabled'}>${S.bulkArm ? 'Bấm lần nữa để tạo' : 'Tạo ' + n + ' tài khoản'}</button></div>` : ''}
@@ -2024,7 +2078,7 @@ document.addEventListener('click', async e => {
     case 'tome': { const me = myId(); if (!me) break; S.focus = me; S.flash = me; store.set('gp_focus', me); render(); break; }
     case 'lfocus': if (id === S.focus) go('family'); else { S.focus = id; store.set('gp_focus', id); render(true); } break;
     case 'tmode': S.treeMode = t.dataset.m; render(); break;
-    case 'zoom': S.zoom = Math.min(1.6, Math.max(0.4, Math.round((treeZoom() + 0.2 * +t.dataset.z) * 10) / 10)); S.zoomUser = true; { const tr = $('#tree'); if (tr){ tr.style.zoom = S.zoom; tr.classList.toggle('mini', S.zoom <= 0.75); } requestAnimationFrame(centerTree); } break;
+    case 'zoom': { const w = $('#twrap'); if (!w) break; const r = w.getBoundingClientRect(); zoomAt(Math.round((treeZoom() + 0.2 * +t.dataset.z) * 10) / 10, r.left + r.width / 2, r.top + r.height / 2); } break;   // giữ nguyên chỗ đang xem
     case 'fit': fitTree(); break;
     case 'full': toggleFull(); break;
     case 'center': centerTree(); break;
