@@ -594,7 +594,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px}
 /* Quay lại chỗ cũ (cây, lịch) sau khi bấm "Xem cả nhà"; quay lại người trước trong thẻ */
 .backbtn{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 16px 0 10px;margin:0 0 10px;border-radius:999px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent-text);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
 .backbtn .ico,.pc-back .ico{transform:scaleX(-1)}
-.pc-back{position:absolute;top:10px;left:10px;z-index:2;background:var(--surface);border-radius:50%}
+.pc-back{position:absolute;top:10px;left:10px;z-index:2;display:inline-flex;align-items:center;gap:2px;min-height:40px;max-width:55%;padding:0 12px 0 6px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 </style>
 
 </head>
@@ -1291,7 +1291,8 @@ addEventListener('pointerup', () => { if (TD && TD.moved && TDW){ TDW.dataset.dr
 function afterTree(keep){
   scrollTo(0, 0); sizeTree();
   const w0 = $('#twrap');
-  if (keep && S.tScroll) { w0.scrollLeft = S.tScroll[0]; w0.scrollTop = S.tScroll[1]; } else requestAnimationFrame(centerTree);
+  if ((keep || S.tFocus === S.focus) && S.tScroll) { w0.scrollLeft = S.tScroll[0]; w0.scrollTop = S.tScroll[1]; } else requestAnimationFrame(centerTree);
+  S.tFocus = S.focus;
   if (S.flash){ const el = w0.querySelector('.nd.on'); if (el){ el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 2400); } S.flash = null; }
   w0.addEventListener('scroll', () => { S.tScroll = [w0.scrollLeft, w0.scrollTop]; }, { passive:true });
   const w = TDW = $('#twrap');
@@ -1882,7 +1883,8 @@ function cardHTML(){
   if (p.anTang) info.push(['target', 'An táng', esc(p.anTang)]);
   if (noiTxt(p)) info.push(['fam', 'Nơi ở', esc(noiTxt(p)) + (banDoOk(p.banDo) ? `<a class="maplk" href="${esc(banDoOk(p.banDo))}" target="_blank" rel="noopener">${ic('target', 15)}Chỉ đường</a>` : '')]);
   const meta = [years(p).replace('Sinh ', ''), age(p), 'Đời ' + p._doi].filter(Boolean).map(esc).join(' · ');
-  return `<div class="pc-top ${gc(p)}">${S.cardBack && S.cardBack.length ? `<button class="ib pc-back" data-act="cardback" aria-label="Quay lại ${esc(P(S.cardBack[S.cardBack.length - 1]) ? shortName(P(S.cardBack[S.cardBack.length - 1])) : '')}">${ic('chev', 22)}</button>` : ''}<div class="pc-tools">${canEdit(p) ? `<button class="ib" data-act="edit" data-id="${p.id}" aria-label="Sửa">${ic('edit', 20)}</button>` : ''}<button class="ib" data-act="close" aria-label="Đóng">${ic('x', 20)}</button></div>
+  const pv = S.cardBack && S.cardBack.length ? P(S.cardBack[S.cardBack.length - 1]) : null;
+  return `<div class="pc-top ${gc(p)}">${pv ? `<button class="pc-back" data-act="cardback">${ic('chev', 18)}Về ${esc(shortName(pv))}</button>` : ''}<div class="pc-tools">${canEdit(p) ? `<button class="ib" data-act="edit" data-id="${p.id}" aria-label="Sửa">${ic('edit', 20)}</button>` : ''}<button class="ib" data-act="close" aria-label="Đóng">${ic('x', 20)}</button></div>
       <div class="pc-av">${av(p, 92)}<b class="pc-g">${gs(p)}</b></div>
       <h2>${esc(p.hoTen)}</h2>${p.tenHuy ? `<div class="pc-hu">${esc(p.tenHuy)}</div>` : ''}<div class="pc-meta">${meta}</div>
       <div class="pc-tags">${rl ? `<span class="rlc${rl === 'Tôi' ? ' me' : ''}">${esc(rl === 'Tôi' ? 'Tôi' : rl + ' của bạn')}</span>` : ''}${!p.conSong ? '<span class="tag">Đã mất</span>' : ''}${p.ngoaiToc ? `<span class="tag">${esc(voLabel(p) || (p.gioiTinh === 'nu' ? 'Dâu' : 'Rể'))}</span>` : ''}${loaiTag(p) ? `<span class="tag">${esc(loaiTag(p))}</span>` : ''}</div></div>
@@ -2095,7 +2097,7 @@ document.addEventListener('click', async e => {
     case 'cardback': S.cardId = (S.cardBack || []).pop() || S.cardId; renderOverlay(); break;
     case 'tfocus': { const w = $('#twrap'); if (w && w.dataset.dragged) return;
       // Bấm ô: chọn tại chỗ (không vẽ lại cây) và mở thẻ thông tin
-      S.focus = id; store.set('gp_focus', id); document.querySelectorAll('.nd.on').forEach(x => x.classList.remove('on')); t.classList.add('on');
+      S.focus = id; store.set('gp_focus', id); S.tFocus = id; document.querySelectorAll('.nd.on').forEach(x => x.classList.remove('on')); t.classList.add('on');
       S.cardBack = null; S.cardId = id; S.overlay = 'card'; renderOverlay(); break; }
     case 'tome': { const me = myId(); if (!me) break; S.focus = me; S.flash = me; store.set('gp_focus', me); render(); break; }
     case 'lfocus': if (id === S.focus) go('family'); else { S.focus = id; store.set('gp_focus', id); render(true); } break;
