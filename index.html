@@ -590,6 +590,11 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px}
 .twrap{touch-action:pan-x pan-y}
 .fline:has(+ .fpair.has){display:none}
 @media (min-width:900px){.wrap.fam{max-width:1000px}.fam .fgrid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
+
+/* Quay lại chỗ cũ (cây, lịch) sau khi bấm "Xem cả nhà"; quay lại người trước trong thẻ */
+.backbtn{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 16px 0 10px;margin:0 0 10px;border-radius:999px;border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent-text);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.backbtn .ico,.pc-back .ico{transform:scaleX(-1)}
+.pc-back{position:absolute;top:10px;left:10px;z-index:2;background:var(--surface);border-radius:50%}
 </style>
 
 </head>
@@ -1127,6 +1132,18 @@ function render(keepScroll){
 function go(view, focus){ if (focus) { S.focus = focus; store.set('gp_focus', focus); }
   if (view) { S.view = view; S.autoTree = false; } render(); if (view && view !== 'time') scrollTo(0, 0); }
 
+// Nhảy từ Cây/Lịch/Thời gian sang trang khác: nhớ chỗ cũ (người, vị trí cuộn, mức phóng)
+// để nút "‹ Về cây" và nút Quay lại của điện thoại đưa về đúng chỗ.
+function jump(view, focus){
+  if (S.view !== view){ S.navBack = { view:S.view, focus:S.focus, sc:S.tScroll ? S.tScroll.slice() : null, zoom:S.zoom, zu:S.zoomUser, y:scrollY };
+    if (S.ovHist) S.ovHist = false;   // dùng lại mục lịch sử của thẻ đang mở, tránh back() rồi push() chạy lệch nhau
+    else { try { history.pushState({ nav:1 }, ''); } catch(e){} } }
+  S.overlay = null; S.form = null; S.cardBack = null; renderOverlay(); go(view, focus); }
+function goBack(){ const b = S.navBack; if (!b) return; S.navBack = null;
+  S.focus = b.focus; S.view = b.view; S.tScroll = b.sc; S.zoom = b.zoom; S.zoomUser = b.zu;
+  render(true); if (b.view !== 'tree') scrollTo(0, b.y); }
+const BACK_TEN = { tree:'cây', cal:'lịch', time:'thời gian' };
+function backBar(){ const b = S.navBack; return b && BACK_TEN[b.view] ? `<button class="backbtn" data-act="back">${ic('chev', 18)}Về ${BACK_TEN[b.view]}</button>` : ''; }
 function headerHTML(){
   return `<header class="hdr"><div class="hin gut"><button class="ttl" data-act="home">${esc(S.title)}</button>
   <button class="ib lb" data-act="search" aria-label="Tìm người">${ic('search')}<span>Tìm</span></button>
@@ -1179,7 +1196,7 @@ function familyHTML(){
   const meta = [`<span class="gx">${gs(p)}</span> ` + esc(years(p).replace('Sinh ', '')), esc(age(p) || ''), 'Đời ' + p._doi].filter(x => x && x !== ' ');
   const tags = [!p.conSong ? 'Đã mất' : '', p.ngoaiToc ? (voLabel(p) || (p.gioiTinh === 'nu' ? 'Dâu' : 'Rể')) : '', loaiTag(p), chiName(p.chi) && S.chis.length > 1 ? chiName(p.chi) : ''].filter(Boolean);
   const tel = p.dienThoai ? fixPhone(p.dienThoai).replace(/[^\d+]/g, '') : '';
-  let h = `<div class="wrap gut fam">${banners()}${crumbs}<div class="fgrid"><div class="ftree">`;
+  let h = `<div class="wrap gut fam">${banners()}${backBar()}${crumbs}<div class="fgrid"><div class="ftree">`;
   // Thiếu cha/mẹ mà nối được (cha/mẹ đã có vợ/chồng): ô trống bấm để nối
   const pb = !p.ngoaiToc ? clanParent(p) : null, kO = pb && (pb.gioiTinh === 'nu' ? 'chaId' : 'meId'), ung = pb && !P(p[kO]) && canEdit(p) ? spouses(pb) : [];
   const ghost = ung.length ? `<button class="fc ghost" data-act="linkpar" data-id="${p.id}">${ic('plus', 22)}<span class="nm">Chưa nối ${kO === 'meId' ? 'mẹ' : 'cha'}</span><span class="yr">${ung.length === 1 ? 'Bấm để nối với ' + esc(ung[0].hoTen) : 'Bấm để chọn'}</span></button>` : '';
@@ -1865,8 +1882,8 @@ function cardHTML(){
   if (p.anTang) info.push(['target', 'An táng', esc(p.anTang)]);
   if (noiTxt(p)) info.push(['fam', 'Nơi ở', esc(noiTxt(p)) + (banDoOk(p.banDo) ? `<a class="maplk" href="${esc(banDoOk(p.banDo))}" target="_blank" rel="noopener">${ic('target', 15)}Chỉ đường</a>` : '')]);
   const meta = [years(p).replace('Sinh ', ''), age(p), 'Đời ' + p._doi].filter(Boolean).map(esc).join(' · ');
-  return `<div class="pc-top ${gc(p)}"><div class="pc-tools">${canEdit(p) ? `<button class="ib" data-act="edit" data-id="${p.id}" aria-label="Sửa">${ic('edit', 20)}</button>` : ''}<button class="ib" data-act="close" aria-label="Đóng">${ic('x', 20)}</button></div>
-      <button class="pc-av" data-act="family" data-id="${p.id}" aria-label="Xem cả nhà">${av(p, 92)}<b class="pc-g">${gs(p)}</b></button>
+  return `<div class="pc-top ${gc(p)}">${S.cardBack && S.cardBack.length ? `<button class="ib pc-back" data-act="cardback" aria-label="Quay lại ${esc(P(S.cardBack[S.cardBack.length - 1]) ? shortName(P(S.cardBack[S.cardBack.length - 1])) : '')}">${ic('chev', 22)}</button>` : ''}<div class="pc-tools">${canEdit(p) ? `<button class="ib" data-act="edit" data-id="${p.id}" aria-label="Sửa">${ic('edit', 20)}</button>` : ''}<button class="ib" data-act="close" aria-label="Đóng">${ic('x', 20)}</button></div>
+      <div class="pc-av">${av(p, 92)}<b class="pc-g">${gs(p)}</b></div>
       <h2>${esc(p.hoTen)}</h2>${p.tenHuy ? `<div class="pc-hu">${esc(p.tenHuy)}</div>` : ''}<div class="pc-meta">${meta}</div>
       <div class="pc-tags">${rl ? `<span class="rlc${rl === 'Tôi' ? ' me' : ''}">${esc(rl === 'Tôi' ? 'Tôi' : rl + ' của bạn')}</span>` : ''}${!p.conSong ? '<span class="tag">Đã mất</span>' : ''}${p.ngoaiToc ? `<span class="tag">${esc(voLabel(p) || (p.gioiTinh === 'nu' ? 'Dâu' : 'Rể'))}</span>` : ''}${loaiTag(p) ? `<span class="tag">${esc(loaiTag(p))}</span>` : ''}</div></div>
     <div class="pc-acts">${tel ? `<a class="pca call" href="tel:${esc(tel)}">${ic('phone', 22)}<span>Gọi điện</span></a>` : ''}<button class="pca" data-act="family" data-id="${p.id}">${ic('fam', 22)}<span>Xem cả nhà</span></button><button class="pca" data-act="xh" data-id="${p.id}">${ic('me', 22)}<span>Gọi thế nào?</span></button></div>
@@ -2070,14 +2087,16 @@ document.addEventListener('click', async e => {
   switch (a){
     case 'fill': $('#lg_u').value = t.dataset.u; $('#lg_p').value = '123456'; break;
     case 'home': go('family'); break;
-    case 'tab': go(t.dataset.v); break;
+    case 'tab': S.navBack = null; go(t.dataset.v); break;
+    case 'back': try { history.back(); } catch(e){ goBack(); } break;
     case 'focus': S.overlay = null; S.form = null; renderOverlay(); if (S.view === 'tree') S.flash = id; go(S.view === 'tree' || S.view === 'time' ? S.view : 'family', id); if (S.view === 'family') scrollTo(0, 0); break;
-    case 'family': S.overlay = null; renderOverlay(); go('family', id); break;
-    case 'card': S.cardId = id; S.overlay = 'card'; renderOverlay(); break;
+    case 'family': jump('family', id); break;
+    case 'card': if (S.overlay === 'card' && S.cardId && S.cardId !== id) (S.cardBack = S.cardBack || []).push(S.cardId); S.cardId = id; S.overlay = 'card'; renderOverlay(); break;   // xem người thân ngay trong thẻ, có nút quay lại
+    case 'cardback': S.cardId = (S.cardBack || []).pop() || S.cardId; renderOverlay(); break;
     case 'tfocus': { const w = $('#twrap'); if (w && w.dataset.dragged) return;
       // Bấm ô: chọn tại chỗ (không vẽ lại cây) và mở thẻ thông tin
       S.focus = id; store.set('gp_focus', id); document.querySelectorAll('.nd.on').forEach(x => x.classList.remove('on')); t.classList.add('on');
-      S.cardId = id; S.overlay = 'card'; renderOverlay(); break; }
+      S.cardBack = null; S.cardId = id; S.overlay = 'card'; renderOverlay(); break; }
     case 'tome': { const me = myId(); if (!me) break; S.focus = me; S.flash = me; store.set('gp_focus', me); render(); break; }
     case 'lfocus': if (id === S.focus) go('family'); else { S.focus = id; store.set('gp_focus', id); render(true); } break;
     case 'tmode': S.treeMode = t.dataset.m; render(); break;
@@ -2087,7 +2106,7 @@ document.addEventListener('click', async e => {
     case 'center': centerTree(); break;
     case 'search': S.overlay = 'search'; renderOverlay(); break;
     case 'menu': S.overlay = 'menu'; renderOverlay(); break;
-    case 'close': S.overlay = null; S.form = null; renderOverlay(); break;
+    case 'close': S.overlay = null; S.form = null; S.cardBack = null; renderOverlay(); break;
     case 'view': S.overlay = null; renderOverlay(); if (t.dataset.v === 'admin'){ S.users = null; S.logs = null; } go(t.dataset.v); break;
     case 'pw': S.overlay = 'pw'; renderOverlay(); break;
     case 'logout': logout(); break;
@@ -2195,9 +2214,9 @@ document.addEventListener('change', async e => {
     t.value = '';
   }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.overlay){ S.overlay = null; S.form = null; renderOverlay(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.overlay){ S.overlay = null; S.form = null; S.cardBack = null; renderOverlay(); } });
 // Nút Quay lại của điện thoại / trình duyệt: chỉ đóng lớp phủ, không rời trang
-addEventListener('popstate', () => { if (S.overlay){ S.ovHist = false; S.overlay = null; S.form = null; renderOverlay(); } });
+addEventListener('popstate', () => { if (S.overlay){ S.ovHist = false; S.overlay = null; S.form = null; S.cardBack = null; renderOverlay(); } else if (S.navBack) goBack(); });
 document.addEventListener('submit', async e => {
   const f = e.target.closest('form[data-form]'); if (!f) return; e.preventDefault();
   const kind = f.dataset.form;
