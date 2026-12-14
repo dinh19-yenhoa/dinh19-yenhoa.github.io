@@ -755,13 +755,14 @@ function reindex(arr){
   computeDoi(); EVC = null;
   S.fam = famOf(arr, S.me && S.me.nguoiId); S.relC = null; markHo();
 }
-// Gia phả của họ Nguyễn: người trong họ tính theo dòng cha, cộng dâu và rể (vợ/chồng người trong họ) – luôn hiện.
-// Nút gạt chỉ ẩn con cháu bên ngoại (con của con gái) và cha mẹ đẻ của dâu, rể.
+// Gia phả của họ Nguyễn: người trong họ tính theo dòng cha, cộng dâu (vợ người trong họ).
+// Rể, cháu ngoại là họ khác: nam giới trong họ mặc định không thấy, bật nút gạt mới thấy; người khác luôn thấy.
+// Cha mẹ đẻ của dâu, rể (thông gia) không hiện trên cây, lịch, thời gian với bất kỳ ai.
 // Con của con gái mà cha ngoài họ là họ khác (trừ khi mang họ mẹ); rể, cháu ngoại, cha mẹ đẻ của dâu: họ khác.
 function markHo(){ const memo = {}, sur = x => fold(String(x.hoTen || '').trim().split(/\s+/)[0] || '');
   const f = (p, g) => { if (memo[p.id] != null) return memo[p.id]; memo[p.id] = false; if (g > 80) return false;
     let r; const c = P(p.chaId), m = P(p.meId);
-    if (p.ngoaiToc) r = spouses(p).some(s => !s.ngoaiToc && f(s, g + 1));   // dâu và rể: vợ/chồng của người trong họ
+    if (p.ngoaiToc) r = p.gioiTinh === 'nu' && spouses(p).some(s => !s.ngoaiToc && s.gioiTinh !== 'nu' && f(s, g + 1));   // dâu
     else if (c && !c.ngoaiToc) r = f(c, g + 1);
     else if (m && !m.ngoaiToc) r = f(m, g + 1) && (p.hoTen === 'Khuyết danh' || sur(p) === sur(m));
     else r = !c && !m;
@@ -771,7 +772,8 @@ function markHo(){ const memo = {}, sur = x => fold(String(x.hoTen || '').trim()
 // Nút gạt "Họ khác" chỉ dành cho nam giới trong họ (và quản trị chưa gắn với người nào).
 // Dâu, rể, con gái, cháu ngoại… luôn thấy đủ cả nhà, tránh cảm giác bị tách ra.
 const coSwHo = () => { const me = P(myId()); return me ? !!(me._ho && !me.ngoaiToc && me.gioiTinh !== 'nu') : isAdmin(); };
-const hien = p => !!p && (!coSwHo() || S.hoKhac || p._ho || inFam(p));
+const thongGia = p => p.ngoaiToc && !spouses(p).some(s => !s.ngoaiToc);
+const hien = p => !!p && !thongGia(p) && (!coSwHo() || S.hoKhac || p._ho || inFam(p));
 const hoKhacSw = () => !coSwHo() ? '' : `<label class="hks"><span>Họ khác</span><button class="sw" role="switch" aria-checked="${!!S.hoKhac}" aria-label="Hiện người họ khác" data-act="hokhac"></button></label>`;
 function byBirth(a, b){ const A = P(a), B = P(b);
   const ya = num(A.namSinh, 0), yb = num(B.namSinh, 0), ta = num(A.thuTu, 0), tb = num(B.thuTu, 0);
