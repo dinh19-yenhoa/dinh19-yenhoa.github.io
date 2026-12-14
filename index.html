@@ -597,6 +597,8 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px}
 .pc-back{position:absolute;top:10px;left:10px;z-index:2;display:inline-flex;align-items:center;gap:2px;min-height:40px;max-width:55%;padding:0 12px 0 6px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .pc-share{padding:4px 18px 6px;display:flex;justify-content:center}
 .pc-share .btn{width:100%;max-width:360px;justify-content:center}
+.ynum{text-align:center;font-variant-numeric:tabular-nums}
+.dsel .ynum{padding-inline:6px}
 </style>
 
 </head>
@@ -1375,33 +1377,56 @@ const jdOf = (d, m, y) => LUNAR.jdFromDate(d, m, y);
 const TODAY_J = jdOf(NOW.getDate(), NOW.getMonth() + 1, NOW_Y);
 let EVC = null;
 function xung(p){ if (p._doi === 1) return p.gioiTinh === 'nu' ? 'cụ bà' : 'cụ'; return p.gioiTinh === 'nu' ? 'bà' : 'ông'; }
-function events(){
-  if (EVC) return EVC;
-  const out = [], ly = LUNAR.s2l(NOW.getDate(), NOW.getMonth() + 1, NOW_Y)[2], dm = /^\s*(\d{1,2})\s*[\/\-.]\s*(\d{1,2})/;
+function events(){ if (EVC) return EVC; const ly = LUNAR.s2l(NOW.getDate(), NOW.getMonth() + 1, NOW_Y)[2];
+  return EVC = evList([ly - 1, ly, ly + 1, ly + 2], [NOW_Y - 1, NOW_Y, NOW_Y + 1, NOW_Y + 2]); }
+// LY: các năm âm lịch (giỗ, mừng thọ, việc họ âm); SY: các năm dương lịch (sinh nhật, việc họ dương)
+function evList(LY, SY){
+  const out = [], dm = /^\s*(\d{1,2})\s*[\/\-.]\s*(\d{1,2})/;
   const ds = S.list.filter(hien);
   ds.forEach(p => {
     if (!p.conSong){ const m = String(p.ngayGio || '').match(dm); if (!m) return; const d = +m[1], mo = +m[2]; if (d < 1 || d > 30 || mo < 1 || mo > 12) return;
-      for (const y of [ly - 1, ly, ly + 1, ly + 2]){ const s = (p.gioNhuan && LUNAR.l2s(d, mo, y, 1)) || LUNAR.l2s(d, mo, y, 0); if (!s) continue;
+      for (const y of LY){ const s = (p.gioNhuan && LUNAR.l2s(d, mo, y, 1)) || LUNAR.l2s(d, mo, y, 0); if (!s) continue;
         out.push({ k:'gio', p, j:jdOf(s[0], s[1], s[2]), d:s[0], m:s[1], y:s[2], t1:'Giỗ ' + xung(p) + ' ' + p.hoTen, t2:d + '/' + mo + ' âm' + (p.gioNhuan ? ' nhuận' : '') + (p.namMat ? ' · mất ' + p.namMat : '') }); }
     } else { const m = String(p.ngaySinh || p.sinhNhat || '').match(dm); if (!m) return; const d = +m[1], mo = +m[2]; if (d < 1 || d > 31 || mo < 1 || mo > 12) return;
       const by = num(p.namSinh, 0);
-      for (const y of [NOW_Y - 1, NOW_Y, NOW_Y + 1, NOW_Y + 2]){ const dd = Math.min(d, new Date(y, mo, 0).getDate());
+      for (const y of SY){ const dd = Math.min(d, new Date(y, mo, 0).getDate());
         out.push({ k:'sn', p, j:jdOf(dd, mo, y), d:dd, m:mo, y, t1:'Sinh nhật ' + p.hoTen, t2: by ? 'Tròn ' + (y - by) + ' tuổi · sinh ' + by : '' }); } }
   });
   // Mừng thọ: tuổi âm, một ngày chung đầu xuân (âm lịch, quản trị đặt; mặc định mùng 4 Tết)
   const nt = String((S.opts && S.opts.ngayTho) || '4/1').split('/').map(Number), ntTxt = nt[1] === 1 && nt[0] <= 10 ? 'Mùng ' + nt[0] + ' Tết' : nt[0] + '/' + nt[1] + ' âm';
   ds.forEach(p => { if (!p.conSong || !num(p.namSinh, 0)) return;
-    for (const y of [ly - 1, ly, ly + 1, ly + 2]){ const t = tuoiTho(p, y); if (!t) continue; const s = LUNAR.l2s(nt[0], nt[1], y, 0); if (!s) continue;
+    for (const y of LY){ const t = tuoiTho(p, y); if (!t) continue; const s = LUNAR.l2s(nt[0], nt[1], y, 0); if (!s) continue;
       out.push({ k:'tho', p, j:jdOf(s[0], s[1], s[2]), d:s[0], m:s[1], y:s[2], t1:'Mừng thọ ' + t + ' ' + (p.gioiTinh === 'nu' ? 'bà ' : 'ông ') + p.hoTen, t2:ntTxt + ' · tuổi âm' }); } });
   (S.hist || []).filter(h => h.loai === 'viec').forEach(h => {
     const m = String(h.ngay || '').match(/^\s*(\d{1,2})\s*[\/\-.]\s*(\d{1,2})(?:\s*[\/\-.]\s*(\d{4}))?/); if (!m) return;
     const d = +m[1], mo = +m[2], yy = m[3] ? +m[3] : 0, lap = h.hangNam || !yy;
     const t2 = [h.loaiViec, h.amLich ? d + '/' + mo + ' âm' : '', String(h.noiDung || '').split('\n')[0]].filter(Boolean).join(' · ');
-    if (h.amLich){ for (const y of lap ? [ly - 1, ly, ly + 1, ly + 2] : [yy]){ const s = LUNAR.l2s(d, mo, y, 0); if (s) out.push({ k:'viec', h, j:jdOf(s[0], s[1], s[2]), d:s[0], m:s[1], y:s[2], t1:h.tieuDe, t2 }); } }
-    else for (const y of lap ? [NOW_Y - 1, NOW_Y, NOW_Y + 1, NOW_Y + 2] : [yy]){ const dd = Math.min(d, new Date(y, mo, 0).getDate()); out.push({ k:'viec', h, j:jdOf(dd, mo, y), d:dd, m:mo, y, t1:h.tieuDe, t2 }); }
+    if (h.amLich){ for (const y of lap ? LY : [yy]){ const s = LUNAR.l2s(d, mo, y, 0); if (s) out.push({ k:'viec', h, j:jdOf(s[0], s[1], s[2]), d:s[0], m:s[1], y:s[2], t1:h.tieuDe, t2 }); } }
+    else for (const y of lap ? SY : [yy]){ const dd = Math.min(d, new Date(y, mo, 0).getDate()); out.push({ k:'viec', h, j:jdOf(dd, mo, y), d:dd, m:mo, y, t1:h.tieuDe, t2 }); }
   });
-  return EVC = out.sort((a, b) => a.j - b.j || a.k.localeCompare(b.k));
+  return out.sort((a, b) => a.j - b.j || a.k.localeCompare(b.k));
 }
+// Tệp lịch (.ics) 10 năm tới: giỗ (âm lịch đã đổi ra ngày dương từng năm), mừng thọ, việc họ; nhắc 7 giờ sáng hôm trước
+function icsLich(){ const ly = LUNAR.s2l(NOW.getDate(), NOW.getMonth() + 1, NOW_Y)[2], L = [], R = [];
+  for (let i = 0; i < 10; i++){ L.push(ly + i); R.push(NOW_Y + i); }
+  const p2 = n => String(n).padStart(2, '0'), ngay = (d, m, y) => y + p2(m) + p2(d);
+  const tx = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const ev = evList(L, R).filter(e => e.k !== 'sn' && e.j >= TODAY_J);
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gia pha Dinh 19//VI', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:' + tx(S.title)];
+  ev.forEach(e => { const n = new Date(e.y, e.m - 1, e.d + 1);
+    lines.push('BEGIN:VEVENT', 'UID:' + e.k + '-' + (e.p ? e.p.id : e.h.id) + '-' + ngay(e.d, e.m, e.y) + '@dinh19-yenhoa', 'DTSTAMP:' + stamp,
+      'DTSTART;VALUE=DATE:' + ngay(e.d, e.m, e.y), 'DTEND;VALUE=DATE:' + ngay(n.getDate(), n.getMonth() + 1, n.getFullYear()),
+      'SUMMARY:' + tx(e.t1), 'DESCRIPTION:' + tx([e.t2, S.title].filter(Boolean).join(' – ')), 'TRANSP:TRANSPARENT',
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + tx(e.t1), 'TRIGGER:-PT17H', 'END:VALARM', 'END:VEVENT'); });
+  lines.push('END:VCALENDAR');
+  return { text: lines.join('\r\n') + '\r\n', n: ev.length }; }
+function taiLich(){ const r = icsLich(); if (!r.n){ toast('Chưa có ngày giỗ, mừng thọ hay việc họ nào để thêm'); return; }
+  if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)){   // iPhone: Safari hỏi "Thêm tất cả" vào Lịch
+    location.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(r.text); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.text], { type:'text/calendar;charset=utf-8' })); a.download = 'Lich-gio-ho-Nguyen.ics';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  toast('Đã tải tệp lịch (' + r.n + ' ngày). Mở tệp để thêm vào lịch điện thoại.'); }
 function evRow(e){ const left = e.j - TODAY_J;
   const cd = left < 0 ? 'Đã qua' : left === 0 ? 'Hôm nay' : left === 1 ? 'Ngày mai' : 'Còn ' + left + ' ngày';
   const act = e.h ? (isAdmin() ? `data-act="hedit" data-id="${esc(e.h.id)}"` : '') : `data-act="focus" data-id="${e.p.id}"`;
@@ -1412,7 +1437,7 @@ function calHTML(){
   const tl = LUNAR.s2l(NOW.getDate(), NOW.getMonth() + 1, NOW_Y), ev = events();
   let h = `<div class="wrap gut">${banners()}<div class="calhd"><div class="seg2" role="group" aria-label="Kiểu xem lịch"><button data-act="calv" data-v="list" aria-pressed="${S.calView === 'list'}">Danh sách</button><button data-act="calv" data-v="month" aria-pressed="${S.calView === 'month'}">Tháng</button></div>${hoKhacSw()}</div>
     <div class="today"><b>Hôm nay, ${THU2[NOW.getDay()]} ${NOW.getDate()}/${NOW.getMonth() + 1}/${NOW_Y}</b><span>${tl[0]}/${tl[1]} âm · năm ${LUNAR.canChi(tl[2])}</span></div>`;
-  if (isAdmin()) h += `<div class="acts" style="justify-content:flex-start;margin:10px 0 0"><button class="btn sm" data-act="hadd" data-l="viec">${ic('plus', 18)}Thêm việc họ</button><button class="btn sm" data-act="zalo">Chép tháng này gửi Zalo</button></div>`;
+  h += `<div class="acts" style="justify-content:flex-start;margin:10px 0 0"><button class="btn sm" data-act="ics">${ic('cal', 18)}Thêm vào lịch điện thoại</button>${isAdmin() ? `<button class="btn sm" data-act="hadd" data-l="viec">${ic('plus', 18)}Thêm việc họ</button><button class="btn sm" data-act="zalo">Chép tháng này gửi Zalo</button>` : ''}</div>`;
   const hint = !isAdmin() ? `<p class="thint" style="margin-top:14px">Sinh nhật chỉ hiện với người trong gia đình, hoặc khi gia đình công khai ngày sinh.</p>` : '';
   if (!ev.length) return h + `<div class="empty">Chưa có ngày giỗ, ngày sinh hay việc họ nào được nhập.</div>${hint}</div>`;
   if (S.calView === 'list'){
@@ -1813,10 +1838,10 @@ const TINH = ['Hà Nội', 'TP. Hồ Chí Minh', 'Hải Phòng', 'Đà Nẵng', 
 const opt = (v, l, sel) => `<option value="${v}"${String(sel) === String(v) ? ' selected' : ''}>${l}</option>`;
 // Ngày tháng năm: ba ô chọn. lunar: ngày tối đa 30, không có năm (ngày giỗ)
 function dateSel(id, d, m, y, o = {}){
-  const days = o.lunar ? 30 : 31, y0 = NOW_Y, y1 = o.from || 1800;
+  const days = o.lunar ? 30 : 31;
   let h = `<span class="dsel"><select class="inp" id="${id}_d" aria-label="Ngày">${opt('', 'Ngày', d)}${Array.from({ length: days }, (_, i) => opt(i + 1, i + 1, d)).join('')}</select>`;
   h += `<select class="inp" id="${id}_m" aria-label="Tháng">${opt('', 'Tháng', m)}${Array.from({ length: 12 }, (_, i) => opt(i + 1, 'Tháng ' + (i + 1), m)).join('')}</select>`;
-  if (!o.noYear){ let ys = ''; for (let k = y0; k >= y1; k--) ys += opt(k, k, y); h += `<select class="inp" id="${id}_y" aria-label="Năm">${opt('', 'Năm', y)}${ys}</select>`; }
+  if (!o.noYear) h += yearIn(id + '_y', y, 'Năm');
   return h + `</span>`; }
 const selv = id => { const e = $('#' + id); return e ? e.value : ''; };
 // Tách chuỗi "15/8/1985", "15/08", "1985" thành [ngày, tháng, năm]
@@ -1843,7 +1868,9 @@ function refreshXa(id, keep){ const t = selv(id + '_t'), x = $('#' + id + '_x');
   x.innerHTML = xaOpts(t, keep ? x.value : ''); x.disabled = !t || t === 'Nước ngoài'; }
 function readPlace(id){ const v = k => (($('#' + id + '_' + k) || {}).value || '').trim();
   return { tinh: v('t'), xa: v('t') === 'Nước ngoài' ? '' : v('x'), diaChi: v('c'), banDo: banDoOk(v('m')) }; }
-function yearSel(id, y, label){ let ys = ''; for (let k = NOW_Y; k >= 1800; k--) ys += opt(k, k, y); return `<select class="inp" id="${id}" aria-label="${label || 'Năm sinh'}">${opt('', label || 'Năm sinh', y)}${ys}</select>`; }
+// Năm: gõ bằng bàn phím số (nhanh hơn cuộn danh sách 200 năm – khuyến nghị cho người cao tuổi)
+function yearIn(id, y, label, attrs){ return `<input class="inp ynum" id="${id}" ${attrs || ''} type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="${label || 'Năm sinh'}" aria-label="${label || 'Năm sinh'}" value="${esc(String(y || ''))}">`; }
+function yearSel(id, y, label, attrs){ return yearIn(id, y, label, attrs); }
 function genderSel(id, g){ return `<select class="inp" id="${id}" aria-label="Giới tính">${opt('nam', '♂ Nam', g === 'nu' ? '' : 'nam')}${opt('nu', '♀ Nữ', g === 'nu' ? 'nu' : '')}</select>`; }
 
 /* ---------- lớp phủ: tìm, menu, biểu mẫu ---------- */
@@ -2016,19 +2043,19 @@ function famAddHTML(d){
     if (ung.length) h += `<label class="arow one"><span class="albl">${kO === 'cha' ? 'Cha' : 'Mẹ'}</span><select class="inp" id="f_other">${opt('', 'Chưa rõ', P(p[kOid]) ? 'x' : '')}${[...(P(p[kOid]) && !ung.includes(P(p[kOid])) ? [P(p[kOid])] : []), ...ung].map(s => opt(s.id, esc(s.hoTen), p[kOid])).join('')}</select></label>`;
     if (quan) ['cha', 'me'].forEach(k => { if ((k === 'cha' ? P(p.chaId) : P(p.meId)) || k === kO && ung.length) return;
       const kd = A[k] && A[k].hoTen === 'Khuyết danh';
-      h += A[k] ? `<div class="arow"><input class="inp" data-a="${k}.hoTen" value="${kd ? '' : esc(A[k].hoTen)}" placeholder="Họ tên ${k === 'cha' ? 'cha' : 'mẹ'}"${kd ? ' disabled' : ''}>${yearSel('a_' + k + '_y', A[k].namSinh).replace('<select ', `<select data-a="${k}.namSinh" `)}<button type="button" class="ib" data-act="arm" data-k="${k}" aria-label="Bỏ">${ic('x', 18)}</button>
+      h += A[k] ? `<div class="arow"><input class="inp" data-a="${k}.hoTen" value="${kd ? '' : esc(A[k].hoTen)}" placeholder="Họ tên ${k === 'cha' ? 'cha' : 'mẹ'}"${kd ? ' disabled' : ''}>${yearSel('a_' + k + '_y', A[k].namSinh, '', `data-a="${k}.namSinh"`)}<button type="button" class="ib" data-act="arm" data-k="${k}" aria-label="Bỏ">${ic('x', 18)}</button>
         <label class="kd inl"><input type="checkbox" data-kd="${k}"${kd ? ' checked' : ''}>Chưa rõ tên</label></div>`
         : `<button type="button" class="addl" data-act="aadd" data-k="${k}">${ic('plus', 16)}Thêm ${k === 'cha' ? 'cha' : 'mẹ'}</button>`; });
     h += `</div></div>`; }
   h += `<div class="frw"><span class="frl">${spW[0].toUpperCase() + spW.slice(1)}</span><div class="frc">${sps.map(chip).join('')}
-    ${A.sp.map((s, i) => `<div class="arow"><input class="inp" data-a="sp.${i}.hoTen" value="${esc(s.hoTen)}" placeholder="Họ tên ${spW}">${yearSel('a_sp_' + i, s.namSinh).replace('<select ', `<select data-a="sp.${i}.namSinh" `)}<button type="button" class="ib" data-act="arm" data-k="sp" data-i="${i}" aria-label="Bỏ">${ic('x', 18)}</button></div>`).join('')}
+    ${A.sp.map((s, i) => `<div class="arow"><input class="inp" data-a="sp.${i}.hoTen" value="${esc(s.hoTen)}" placeholder="Họ tên ${spW}">${yearSel('a_sp_' + i, s.namSinh, '', `data-a="sp.${i}.namSinh"`)}<button type="button" class="ib" data-act="arm" data-k="sp" data-i="${i}" aria-label="Bỏ">${ic('x', 18)}</button></div>`).join('')}
     <button type="button" class="addl" data-act="aadd" data-k="sp">${ic('plus', 16)}Thêm ${spW}</button></div></div>`;
   // Con đã có nhưng chưa nối cha/mẹ còn lại (nhập con trước, nhập vợ sau): chọn một lần cho cả nhóm
   const kOk = d.gioiTinh === 'nu' ? 'chaId' : 'meId', kidsNo = kids.filter(k => !P(k[kOk])), noiOpts = othOpts(A.noi);
   S.form.kidsNo = kidsNo.map(k => k.id);
   const noi = kidsNo.length && noiOpts.length ? `<label class="arow one"><span class="albl">${d.gioiTinh === 'nu' ? 'Cha' : 'Mẹ'} của ${esc(kidsNo.map(shortName).join(', '))}</span><select class="inp" data-a="noi">${opt('', 'Chưa rõ', A.noi)}${noiOpts.join('')}</select></label>` : '';
   h += `<div class="frw"><span class="frl">Con</span><div class="frc">${kids.map(chip).join('')}${noi}
-    ${A.kids.map((k, i) => `<div class="arow kid"><input class="inp" data-a="kids.${i}.hoTen" value="${esc(k.hoTen)}" placeholder="Họ tên con">${genderSel('a_kg_' + i, k.gioiTinh).replace('<select ', `<select data-a="kids.${i}.gioiTinh" `)}${yearSel('a_ky_' + i, k.namSinh).replace('<select ', `<select data-a="kids.${i}.namSinh" `)}
+    ${A.kids.map((k, i) => `<div class="arow kid"><input class="inp" data-a="kids.${i}.hoTen" value="${esc(k.hoTen)}" placeholder="Họ tên con">${genderSel('a_kg_' + i, k.gioiTinh).replace('<select ', `<select data-a="kids.${i}.gioiTinh" `)}${yearSel('a_ky_' + i, k.namSinh, '', `data-a="kids.${i}.namSinh"`)}
       ${othOpts().length > 1 ? `<select class="inp" data-a="kids.${i}.other" aria-label="${d.gioiTinh === 'nu' ? 'Cha' : 'Mẹ'}">${othOpts(k.other).join('')}</select>` : ''}<button type="button" class="ib" data-act="arm" data-k="kids" data-i="${i}" aria-label="Bỏ">${ic('x', 18)}</button></div>`).join('')}
     <button type="button" class="addl" data-act="aadd" data-k="kids">${ic('plus', 16)}Thêm con</button></div></div></div>`;
   S.form.hoCon = d.gioiTinh === 'nu' ? ho(sps[0]) || '' : ho(p);
@@ -2063,6 +2090,8 @@ function checkForm(d){
   if (S.form && S.form.pre && d.hoTen.trim() === S.form.pre.trim()) return 'Chưa nhập tên.';
   if (d.namSinh && !/^\d{3,4}$/.test(d.namSinh)) return 'Năm sinh chỉ gồm 4 chữ số, ví dụ 1985.';
   if (d.namSinh && num(d.namSinh) > NOW_Y) return 'Năm sinh lớn hơn năm hiện tại.';
+  const A = S.form && S.form.add, bad = A && [...A.sp, ...A.kids, A.cha, A.me].filter(Boolean).find(x => x.namSinh && (!/^\d{4}$/.test(x.namSinh) || +x.namSinh > NOW_Y || +x.namSinh < 1700));
+  if (bad) return 'Năm sinh của ' + (bad.hoTen || 'người thêm mới') + ' chưa đúng, ghi 4 chữ số, ví dụ 1985.';
   if (d.namMat && !/^\d{3,4}$/.test(d.namMat)) return 'Năm mất chỉ gồm 4 chữ số.';
   if (d.thuTuVo && !/^\d{1,2}$/.test(d.thuTuVo)) return 'Thứ tự vợ, chồng chỉ ghi số, ví dụ 1 hoặc 2.';
   if (d.namSinh && d.namMat && num(d.namMat) < num(d.namSinh)) return 'Năm mất đang nhỏ hơn năm sinh.';
@@ -2071,6 +2100,7 @@ function checkForm(d){
   return '';
 }
 async function submitPerson(){
+  if (S.form && S.form.add) readAdds();   // đọc các dòng thêm người trước khi kiểm tra
   const d = readForm(); const err = checkForm(d);
   S.form.d = d;
   if (err){ S.form.err = err; renderOverlay(); const e = $('.sheet'); if (e) e.scrollTop = 0; return; }
@@ -2111,6 +2141,7 @@ document.addEventListener('click', async e => {
     case 'share': { const p = P(id); if (!p) break; const url = location.href.split('#')[0] + '#p=' + id, title = p.hoTen + ' – ' + S.title;
       try { if (navigator.share){ await navigator.share({ title, text: title, url }); break; } } catch(e){ if (e && e.name === 'AbortError') break; }
       try { await navigator.clipboard.writeText(url); toast('Đã chép link, dán vào Zalo để gửi'); } catch(e){ prompt('Chép link này:', url); } break; }
+    case 'ics': taiLich(); break;
     case 'cardback': S.cardId = (S.cardBack || []).pop() || S.cardId; renderOverlay(); break;
     case 'tfocus': { const w = $('#twrap'); if (w && w.dataset.dragged) return;
       // Bấm ô: chọn tại chỗ (không vẽ lại cây) và mở thẻ thông tin
