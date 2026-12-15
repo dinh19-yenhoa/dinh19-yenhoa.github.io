@@ -1091,9 +1091,12 @@ async function demoApi(a, y){
 /* ---------- phiên, tải dữ liệu ---------- */
 function logout(silent){ S.token = null; S.me = null; S.users = null; S.logs = null; store.del('gp_token'); store.del('gp_data');
   S.overlay = null; S.form = null; renderOverlay(); render(); if (!silent) toast('Đã đăng xuất'); }
-// Ô ngày trong Sheet đôi khi bị tự đổi sang kiểu ngày, đọc về thành chuỗi tiếng Anh dài → đưa về d/m/yyyy
-const NGAY_HONG = /GMT|\d{4}-\d\d-\d\dT|^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) /;
-function chuanNgay(s){ s = String(s || ''); if (!NGAY_HONG.test(s)) return s; const d = new Date(s); return isNaN(d) ? s : d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); }
+// Bảng tính đặt vùng Mỹ: gõ "3/10/1996" (3 tháng 10) bị Sheet hiểu là March 10 rồi đổi thành kiểu ngày,
+// đọc về thành "Sun Mar 10 1996 … GMT". Khôi phục đúng chữ đã gõ: <tháng Mỹ>/<ngày Mỹ>/<năm> = "3/10/1996".
+// (Máy chủ từ bản 12 đã tự đọc đúng; đoạn này phòng khi máy chủ chưa cập nhật.)
+const NGAY_HONG = /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{2}) (\d{4}) /;
+function chuanNgay(s){ const m = String(s || '').match(NGAY_HONG); if (!m) return String(s || '');
+  return ('JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(m[2]) / 3 + 1) + '/' + (+m[3]) + '/' + m[4]; }
 function applyData(d){
   (d.people || []).forEach(p => ['ngaySinh', 'ngayMat'].forEach(k => { if (p[k] && NGAY_HONG.test(p[k])){ p._ngayHong = (p._ngayHong || []).concat(k); p[k] = chuanNgay(p[k]); } }));
   S.me = d.me; S.entryMode = d.entryMode; S.title = d.title || CONFIG.TEN; S.hist = d.history || []; S.opts = d.options || { sinhNhat:false }; S.serverVersion = d.serverVersion || ''; S.test = !!d.test; reindex(d.people || []);
@@ -2166,7 +2169,8 @@ document.addEventListener('click', async e => {
       if (c.length !== 1){ openForm('edit', null, id); break; }
       if (S.lpArm !== id){ S.lpArm = id; t.querySelector('.yr').textContent = 'Bấm lần nữa để nối'; break; }
       S.lpArm = null; t.disabled = true;
-      try { const r = await api('save', { person: Object.assign({}, p, { [k]: c[0].id }) }); reindex(S.list.map(x => x.id === id ? Object.assign({}, x, r.person) : x)); render(true); toast('Đã nối với ' + c[0].hoTen); }
+      try { const r = await api('save', { person: Object.assign({}, p, { [k]: c[0].id }) }); reindex(S.list.map(x => x.id === id ? Object.assign({}, x, r.person) : x)); render(true);
+        toast(r.person[k] === c[0].id ? 'Đã nối với ' + c[0].hoTen : 'Chưa nối được. Nhờ quản trị nối giúp.'); }
       catch(er){ toast(er.message); t.disabled = false; } break; }
     case 'aadd': case 'arm': { readAdds(); S.form.d = readForm(); const A = S.form.add, k = t.dataset.k;
       if (a === 'arm'){ if (k === 'sp' || k === 'kids') A[k].splice(+t.dataset.i, 1); else A[k] = null; }
