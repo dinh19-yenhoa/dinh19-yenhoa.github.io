@@ -599,6 +599,12 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px}
 .pc-share .btn{width:100%;max-width:360px;justify-content:center}
 .ynum{text-align:center;font-variant-numeric:tabular-nums}
 .dsel .ynum{padding-inline:6px}
+
+/* Xưng hô hiện sẵn một dòng */
+.xhl{display:inline-block;margin:6px auto 2px;padding:6px 14px;min-height:40px;border:1px solid var(--gold);border-radius:999px;background:var(--gold-soft);color:var(--gold-text);font:inherit;font-size:15px;cursor:pointer;line-height:1.35}
+.xhl b{font-weight:700;color:var(--ink)}
+.pc-xh{text-align:center;padding:2px 16px 8px}
+.fmain .xhl{margin:8px auto 4px}
 </style>
 
 </head>
@@ -614,7 +620,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:3px;padding:0 1px}
 const CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbwKWNfHVk_fH6wH44f3O-ZhwfhQ17-jSDgwqGB54-So75Hv4UuFHjZuwotfa9M3DJb3uw/exec', TEN: 'Gia phả họ Nguyễn', KHO: '' };
 
 const DEMO = !CONFIG.API_URL;
-const NEED_SERVER = '11';   // lấy từ VERSION.json khi dựng
+const NEED_SERVER = '12';   // lấy từ VERSION.json khi dựng
 const NOW = new Date();
 const NOW_Y = NOW.getFullYear();
 // Mật khẩu mặc định khi cấp tài khoản (giống máy chủ); đăng nhập xong được nhắc đổi, không bắt buộc
@@ -981,6 +987,7 @@ async function demoApi(a, y){
     u.sai = 0; demoSave(); return { token:'demo.' + u.tenDangNhap, me:{ u:u.tenDangNhap, hoTen:u.hoTen, vaiTro:u.vaiTro, chi:u.chi, nguoiId:u.nguoiId || '', macDinh: y.p === MK_MD } }; }
   const nd = db.users.find(x => 'demo.' + x.tenDangNhap === S.token);
   if (!nd || nd.khoa){ logout(true); throw new Error('Phiên đăng nhập đã hết. Hãy đăng nhập lại.'); }
+  if (['save', 'saveFamily', 'delete', 'uploadPhoto'].includes(a) && nd.pw === MK_MD && nd.vaiTro !== 'admin') throw new Error('Bạn đang dùng mật khẩu chung. Hãy đổi mật khẩu trước khi sửa thông tin.');
   // Chi tự tính, giống máy chủ
   const byId = {}; db.people.forEach(x => byId[x.id] = x);
   const goc = r => { if (r.ngoaiToc) return String(r.voChong || '').split(',').map(i => byId[i]).find(x => x && !x.ngoaiToc) || null;
@@ -1211,6 +1218,7 @@ function familyHTML(){
   const meta = [`<span class="gx">${gs(p)}</span> ` + esc(years(p).replace('Sinh ', '')), esc(age(p) || ''), 'Đời ' + p._doi].filter(x => x && x !== ' ');
   const tags = [!p.conSong ? 'Đã mất' : '', p.ngoaiToc ? (voLabel(p) || (p.gioiTinh === 'nu' ? 'Dâu' : 'Rể')) : '', loaiTag(p), chiName(p.chi) && S.chis.length > 1 ? chiName(p.chi) : ''].filter(Boolean);
   const tel = p.dienThoai ? fixPhone(p.dienThoai).replace(/[^\d+]/g, '') : '';
+  const xl = xhLine(p.id);
   let h = `<div class="wrap gut fam">${banners()}${backBar()}${crumbs}<div class="fgrid"><div class="ftree">`;
   // Thiếu cha/mẹ mà nối được (cha/mẹ đã có vợ/chồng): ô trống bấm để nối
   const pb = !p.ngoaiToc ? clanParent(p) : null, kO = pb && (pb.gioiTinh === 'nu' ? 'chaId' : 'meId'), ung = pb && !P(p[kO]) && canEdit(p) ? spouses(pb) : [];
@@ -1218,8 +1226,8 @@ function familyHTML(){
   if (pars.length || ghost) h += `<div class="frow par">${pars.map(x => mini(x, x.gioiTinh === 'nu' ? 'Mẹ' : 'Cha')).join('')}${ghost}</div><div class="fline"></div>`;
   h += `<section class="fmain ${gc(p)}">${pen(p)}<button data-act="zoomphoto" aria-label="Xem ảnh lớn" class="fav">${av(p, 96)}</button>
     <h1>${esc(p.hoTen)}</h1><div class="meta">${meta.join(' · ')}</div>
-    ${tags.length || rl ? `<div class="tags">${rl ? `<span class="rlc${rl === 'Tôi' ? ' me' : ''}">${esc(rl === 'Tôi' ? 'Tôi' : rl + ' của bạn')}</span>` : ''}${tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>` : ''}
-    <div class="acts">${tel ? `<a class="btn pri" href="tel:${esc(tel)}">${ic('phone', 18)}Gọi điện</a>` : ''}<button class="btn sm" data-act="xh" data-id="${p.id}">Gọi thế nào?</button></div>
+    ${tags.length || (rl && !xl) ? `<div class="tags">${rl && !xl ? `<span class="rlc${rl === 'Tôi' ? ' me' : ''}">${esc(rl === 'Tôi' ? 'Tôi' : rl + ' của bạn')}</span>` : ''}${tags.map(x => `<span class="tag">${esc(x)}</span>`).join('')}</div>` : ''}
+    ${xl}${tel ? `<div class="acts"><a class="btn pri" href="tel:${esc(tel)}">${ic('phone', 18)}Gọi điện</a></div>` : ''}
     ${canEdit(p) ? `<button class="addl" data-act="edit" data-id="${p.id}">${ic('plus', 16)}Thêm ${p.gioiTinh === 'nu' ? 'chồng' : 'vợ'}, con</button>` : ''}</section>`;
   // Vợ/chồng: ô nhỏ đứng cạnh người chính
   h = h.replace('<section class="fmain', '<div class="fpair' + (sps.length ? ' has' : '') + '"><section class="fmain');
@@ -1564,6 +1572,13 @@ function relLabel(id){ const me = myId(); if (!me) return ''; if (id === me) ret
   const r = xungHo(me, id); let t = r ? String(r.t).replace(/\s*\(.*\)\s*/, '') : '';
   if (t.length > 14) t = ''; return c.m[id] = t ? t[0].toUpperCase() + t.slice(1) : ''; }
 const myId = () => { if (S.me && S.me.nguoiId && P(S.me.nguoiId)) return S.me.nguoiId; const v = store.get('gp_toi_' + (S.me && S.me.u)); return v && P(v) ? v : null; };
+// Xưng hô hiện sẵn một dòng (thay nút "Gọi thế nào?" – bớt một lần bấm); bấm vào xem đường nối
+function xhLine(id){ const me = myId();
+  if (!me) return `<button class="btn sm" data-act="xh" data-id="${id}">Gọi thế nào?</button>`;   // chưa biết mình là ai: hỏi một lần
+  if (me === id) return '';
+  const x = xungHo(me, id); if (!x) return '';
+  const y = xungHo(id, me), cap = s => esc(s[0].toUpperCase() + s.slice(1));
+  return `<button class="xhl" data-act="xh" data-id="${id}">Bạn gọi là <b>${cap(x.t)}</b>${y ? ` · gọi bạn là <b>${esc(y.t)}</b>` : ''}</button>`; }
 function xhHTML(){
   const b = S.xhFor, B = P(b), me = myId();
   let h = `<h2>Gọi thế nào?</h2>`;
@@ -1900,7 +1915,7 @@ function renderOverlay(){
     <pre style="white-space:pre-wrap;font:inherit;background:var(--surface2);padding:12px;border-radius:12px;margin:0 0 12px;user-select:all">${esc(S.accMsg)}</pre>
     <div class="acts"><button class="btn" data-act="close">Đóng</button><button class="btn pri" data-act="acccopy">Chép gửi Zalo</button></div>`;
   else if (S.overlay === 'pw'){ const md = S.me && S.me.macDinh;
-    inner = `<form data-form="pw"><h2>Đổi mật khẩu</h2><p class="sub">${md ? 'Bạn đang dùng mật khẩu mặc định. Nên đổi để chỉ mình bạn vào được.' : 'Đổi xong, các máy khác đang đăng nhập tài khoản này sẽ bị đăng xuất.'}</p><div id="ferr"></div>
+    inner = `<form data-form="pw"><h2>Đổi mật khẩu</h2><p class="sub">${md && S.pwNext ? 'Để sửa thông tin, hãy đổi mật khẩu chung 123456789 thành mật khẩu của riêng bạn.' : md ? 'Bạn đang dùng mật khẩu mặc định. Nên đổi để chỉ mình bạn vào được.' : 'Đổi xong, các máy khác đang đăng nhập tài khoản này sẽ bị đăng xuất.'}</p><div id="ferr"></div>
     ${md ? `<input type="hidden" id="pw_o" value="${MK_MD}">` : `<label class="fld"><span>Mật khẩu hiện tại</span><input class="inp" id="pw_o" type="password" autocomplete="current-password"></label>`}
     <label class="fld"><span>Mật khẩu mới (ít nhất 6 ký tự)</span><input class="inp" id="pw_n" type="${md ? 'text' : 'password'}" autocomplete="new-password" autocapitalize="off" spellcheck="false"></label>
     <div class="acts"><button type="button" class="btn" data-act="close">${md ? 'Để sau' : 'Hủy'}</button><button class="btn pri" type="submit">Đổi mật khẩu</button></div></form>`; }
@@ -1932,7 +1947,7 @@ function cardHTML(){
       <div class="pc-av">${av(p, 92)}<b class="pc-g">${gs(p)}</b></div>
       <h2>${esc(p.hoTen)}</h2>${p.tenHuy ? `<div class="pc-hu">${esc(p.tenHuy)}</div>` : ''}<div class="pc-meta">${meta}</div>
       <div class="pc-tags">${rl ? `<span class="rlc${rl === 'Tôi' ? ' me' : ''}">${esc(rl === 'Tôi' ? 'Tôi' : rl + ' của bạn')}</span>` : ''}${!p.conSong ? '<span class="tag">Đã mất</span>' : ''}${p.ngoaiToc ? `<span class="tag">${esc(voLabel(p) || (p.gioiTinh === 'nu' ? 'Dâu' : 'Rể'))}</span>` : ''}${loaiTag(p) ? `<span class="tag">${esc(loaiTag(p))}</span>` : ''}</div></div>
-    <div class="pc-acts">${tel ? `<a class="pca call" href="tel:${esc(tel)}">${ic('phone', 22)}<span>Gọi điện</span></a>` : ''}<button class="pca" data-act="family" data-id="${p.id}">${ic('fam', 22)}<span>Xem cả nhà</span></button><button class="pca" data-act="xh" data-id="${p.id}">${ic('me', 22)}<span>Gọi thế nào?</span></button></div>
+    <div class="pc-acts">${tel ? `<a class="pca call" href="tel:${esc(tel)}">${ic('phone', 22)}<span>Gọi điện</span></a>` : ''}<button class="pca" data-act="family" data-id="${p.id}">${ic('fam', 22)}<span>Xem cả nhà</span></button></div>${xhLine(p.id) ? `<div class="pc-xh">${xhLine(p.id)}</div>` : ''}
     ${pars.length || sps.length || kids.length ? `<div class="pc-fam">${ppl('Cha mẹ', pars)}${ppl(p.gioiTinh === 'nu' ? 'Chồng' : 'Vợ', sps)}${ppl('Các con', kids)}</div>` : ''}
     ${info.length ? `<div class="pc-info">${info.map(([i, l, v]) => `<div class="pci">${ic(i, 18)}<span class="pcl">${l}</span><span class="pcv">${v}</span></div>`).join('')}</div>` : ''}<div class="pc-share"><button class="btn" data-act="share" data-id="${p.id}">${ic('send', 18)}Gửi link người này</button></div>`;
 }
@@ -2159,13 +2174,13 @@ document.addEventListener('click', async e => {
     case 'center': centerTree(); break;
     case 'search': S.overlay = 'search'; renderOverlay(); break;
     case 'menu': S.overlay = 'menu'; renderOverlay(); break;
-    case 'close': S.overlay = null; S.form = null; S.cardBack = null; renderOverlay(); break;
+    case 'close': S.overlay = null; S.form = null; S.cardBack = null; S.pwNext = null; renderOverlay(); break;
     case 'view': S.overlay = null; renderOverlay(); if (t.dataset.v === 'admin'){ S.users = null; S.logs = null; } go(t.dataset.v); break;
     case 'pw': S.overlay = 'pw'; renderOverlay(); break;
     case 'logout': logout(); break;
     case 'zoomphoto': S.overlay = 'photo'; renderOverlay(); break;
-    case 'edit': openForm('edit', null, id); break;
-    case 'linkpar': { const p = P(id), pb = p && clanParent(p); if (!pb) break; const k = pb.gioiTinh === 'nu' ? 'chaId' : 'meId', c = spouses(pb);
+    case 'edit': if (canhMk({ act:'edit', id })) break; openForm('edit', null, id); break;
+    case 'linkpar': if (canhMk({ act:'edit', id })) break; { const p = P(id), pb = p && clanParent(p); if (!pb) break; const k = pb.gioiTinh === 'nu' ? 'chaId' : 'meId', c = spouses(pb);
       if (c.length !== 1){ openForm('edit', null, id); break; }
       if (S.lpArm !== id){ S.lpArm = id; t.querySelector('.yr').textContent = 'Bấm lần nữa để nối'; break; }
       S.lpArm = null; t.disabled = true;
@@ -2187,7 +2202,7 @@ document.addEventListener('click', async e => {
         S.users = r.users; S.accMsg = accMsg(p, u, pw); S.overlay = 'acc'; renderOverlay(); render(true); } catch(er){ toast(er.message); t.disabled = false; }
       break; }
     case 'acccopy': toast(await copyText(S.accMsg) ? 'Đã chép. Mở Zalo, dán gửi cho người đó.' : 'Máy không cho chép, hãy chụp màn hình'); break;
-    case 'add': openForm('new', t.dataset.rel, id); break;
+    case 'add': if (canhMk({ act:'add', rel:t.dataset.rel, id })) break; openForm('new', t.dataset.rel, id); break;
     case 'addroot': openForm('new', 'root', null); break;
     case 'delp': if (!S.form.confirmDel){ S.form.d = readForm(); S.form.confirmDel = true; renderOverlay(); break; }
       try { await api('delete', { id:S.form.d.id }); const del = S.form.d.id; reindex(S.list.filter(x => x.id !== del).map(x => Object.assign({}, x, { voChong:String(x.voChong || '').split(',').filter(i => i && i !== del).join(',') })));
@@ -2289,7 +2304,9 @@ document.addEventListener('submit', async e => {
     if (x.loai === 'viec' && !/^\d{1,2}\/\d{1,2}(\/\d{4})?$/.test(x.ngay)){ S.hform.err = 'Ngày ghi dạng ngày/tháng/năm, ví dụ 20/12/2026 (hoặc 15/10 nếu lặp lại hằng năm).'; renderOverlay(); return; }
     try { const r = await api('saveHist', { item:x }); S.hist = S.hist.filter(h => h.id !== r.item.id).concat([r.item]); EVC = null; S.overlay = null; S.hform = null; renderOverlay(); render(true); toast('Đã lưu'); }
     catch(er){ S.hform.err = er.message; renderOverlay(); } }
-  if (kind === 'pw'){ try { const r = await api('changePassword', { old:$('#pw_o').value, new:$('#pw_n').value }); S.token = r.token; store.set('gp_token', r.token); S.me.macDinh = false; S.overlay = null; renderOverlay(); toast('Đã đổi mật khẩu'); }
+  if (kind === 'pw'){ try { const r = await api('changePassword', { old:$('#pw_o').value, new:$('#pw_n').value }); S.token = r.token; store.set('gp_token', r.token); S.me.macDinh = false; toast('Đã đổi mật khẩu');
+      // đang định sửa: chuyển thẳng sang khung sửa (dùng lại mục lịch sử của lớp phủ, không back() rồi mở – tránh tự đóng)
+      const nx = S.pwNext; S.pwNext = null; if (nx) openForm(nx.act === 'add' ? 'new' : 'edit', nx.rel || null, nx.id); else { S.overlay = null; renderOverlay(); } }
     catch(er){ $('#ferr').innerHTML = `<div class="err">${esc(er.message)}</div>`; } }
   if (kind === 'reset'){ const pw = $('#rs_pw').value.trim(); if (pw.length < 6){ toast('Mật khẩu tối thiểu 6 ký tự'); return; }
     const u = S.users.find(x => x.tenDangNhap === f.dataset.u);
@@ -2301,6 +2318,8 @@ document.addEventListener('submit', async e => {
 // Bàn phím điện thoại che ô đang nhập (nhất là khi xoay ngang): đưa ô lên giữa vùng nhìn thấy
 document.addEventListener('focusin', e => { const el = e.target; if (!isPhone() || !el.matches || !el.matches('input:not([type=checkbox]):not([type=hidden]),textarea')) return;
   setTimeout(() => { try { el.scrollIntoView({ block:'center', behavior:'smooth' }); } catch(x){} }, 320); });
+// Mật khẩu chung 123456789 ai cũng biết: muốn sửa phải đổi mật khẩu riêng trước (máy chủ cũng chặn)
+function canhMk(next){ if (!S.me || !S.me.macDinh || isAdmin()) return false; S.pwNext = next; S.overlay = 'pw'; renderOverlay(); return true; }
 
 /* ---------- khởi động ---------- */
 (async function start(){
