@@ -855,7 +855,7 @@ function nextTho(p){ const ns = num(p.namSinh, 0); if (!ns || !p.conSong) return
   for (let t = 70; t <= 120; t += 5){ const y = ns - 1 + t; if (y > l[2] || (y === l[2] && !qua)) return t; } return 0; }
 function reindex(arr){
   S.list = arr; S.people = {}; S.kids = {};
-  arr.forEach(p => { S.people[p.id] = p; delete p._k; });
+  arr.forEach(p => { S.people[p.id] = p; delete p._k; chuanNguoi(p); });
   arr.forEach(p => [p.chaId, p.meId].forEach(pid => { if (pid && S.people[pid]){ (S.kids[pid] = S.kids[pid] || []); if (!S.kids[pid].includes(p.id)) S.kids[pid].push(p.id); } }));
   for (const k in S.kids) S.kids[k].sort(byBirth);
   S.chis = [...new Set(arr.map(p => p.chi).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi', { numeric:true }));
@@ -888,7 +888,18 @@ function byBirth(a, b){ const A = P(a), B = P(b);
   if (ta && tb && ta !== tb) return ta - tb;          // "Con thứ" chỉ dùng khi không rõ năm hoặc sinh cùng năm
   if (!!ya !== !!yb) return ya ? -1 : 1;
   return A.hoTen.localeCompare(B.hoTen, 'vi'); }
-const fixPhone = t => /^[1-9]\d{8}$/.test(String(t || '').replace(/\s/g, '')) ? '0' + String(t).replace(/\s/g, '') : String(t || '');
+// Ngày: luôn 2 chữ số cho ngày và tháng (3/10/1996 → 03/10/1996)
+const p2 = n => String(n).padStart(2, '0');
+const chuanDM = s => String(s || '').trim().replace(/^(\d{1,2})\s*[\/\-.]\s*(\d{1,2})(?:\s*[\/\-.]\s*(\d{3,4}))?$/, (_, d, m, y) => p2(+d) + '/' + p2(+m) + (y ? '/' + y : ''));
+// Điện thoại: lưu dạng 0xxxxxxxxx; số nhập kiểu +84, 84, thiếu số 0, có dấu cách hay chấm đều đưa về một dạng. Số nước ngoài (+1…) giữ nguyên.
+const fixPhone = t => { const s = String(t || '').trim(), x = s.replace(/[\s.\-()]/g, ''); if (!/^\+?\d{8,15}$/.test(x)) return s;
+  const m = x.match(/^(?:\+|00)?84(\d{9,10})$/); return m ? '0' + m[1] : /^[1-9]\d{8}$/.test(x) ? '0' + x : x; };
+const sdtDep = t => { const x = fixPhone(t); return /^0\d{9}$/.test(x) ? x.slice(0, 4) + ' ' + x.slice(4, 7) + ' ' + x.slice(7) : x; };   // 0962 557 565
+const sdtGoi = t => { const x = fixPhone(t).replace(/[^\d+]/g, ''); return /^0\d{9,10}$/.test(x) ? '+84' + x.slice(1) : x; };   // gọi bằng +84: ở nước ngoài bấm vẫn được
+const CHUAN = { ngaySinh:chuanDM, ngayMat:chuanDM, ngayGio:chuanDM, dienThoai:fixPhone };
+// Hiện đúng mẫu ngay; ghi nhớ giá trị cũ (_cu) để Kiểm tra dữ liệu sửa luôn trong Sheet
+function chuanNguoi(p){ if (p._cu && p._cuLuc !== p.capNhatLuc) p._cu = null;
+  Object.keys(CHUAN).forEach(k => { const a = String(p[k] || ''); if (!a) return; const b = CHUAN[k](a); if (b !== a){ (p._cu = p._cu || {})[k] = a; p._cuLuc = p.capNhatLuc; p[k] = b; } }); }
 const kidsOf = id => (S.kids[id] || []).map(P);
 const spouses = p => String(p.voChong || '').split(',').filter(Boolean).map(P).filter(Boolean).sort((a, b) => num(a.thuTuVo, 1) - num(b.thuTuVo, 1));
 const VO = ['', 'cả', 'hai', 'ba', 'tư', 'năm'];
@@ -1090,7 +1101,7 @@ async function demoApi(a, y){
   const seePriv = o => nd.vaiTro === 'admin' || (nd.vaiTro === 'bientap' && String(o.chi || '') === String(nd.chi || '')) || fam[o.id];
   const clone = p => { const o = JSON.parse(JSON.stringify(p)); o.chi = effChi(p); if (!seePriv(o)) PRIV_ALL.forEach(k => { if (!isPub(o, k)) o[k] = ''; }); if (nd.vaiTro === 'xem') o.nguon = ''; return o; };
   switch (a){
-    case 'data': return { people: db.people.map(clone), me:{ u:nd.tenDangNhap, hoTen:nd.hoTen, vaiTro:nd.vaiTro, chi:nd.chi, nguoiId:nd.nguoiId || '', macDinh: nd.pw === MK_MD }, entryMode: db.entryMode, title: CONFIG.TEN, history: db.history, options: demoOpts(db, nd), serverVersion:'11' };
+    case 'data': return { people: db.people.map(clone), me:{ u:nd.tenDangNhap, hoTen:nd.hoTen, vaiTro:nd.vaiTro, chi:nd.chi, nguoiId:nd.nguoiId || '', macDinh: nd.pw === MK_MD }, entryMode: db.entryMode, title: CONFIG.TEN, history: db.history, options: demoOpts(db, nd), serverVersion:NEED_SERVER };
     case 'save': { const p = y.person; const cu = p.id ? db.people.find(x => x.id === p.id) : null;
       if (!String(p.hoTen || '').trim()) throw new Error('Chưa nhập họ tên');
       if (cu && p.capNhatLuc != null && String(cu.capNhatLuc || '') !== String(p.capNhatLuc || '')) throw new Error('Hồ sơ này vừa được người khác sửa. Đóng lại, mở lại hồ sơ để xem bản mới rồi sửa tiếp.');
@@ -1302,7 +1313,7 @@ function familyHTML(){
   if (p.ngayGio) facts.push(['Ngày giỗ', esc(p.ngayGio) + ' âm lịch' + (p.gioNhuan ? ' (tháng nhuận)' : '')]);
   if (p.anTang) facts.push(['An táng', esc(p.anTang) + lk('anTang')]);
   if (noiTxt(p)) facts.push(['Nơi ở', esc(noiTxt(p)) + (noiMuc(p) !== 'diaChi' ? lk(p.diaChi || p.banDo ? 'diaChi' : 'tinh') : '') + (banDoOk(p.banDo) ? ` <a class="maplk" href="${esc(banDoOk(p.banDo))}" target="_blank" rel="noopener">${ic('target', 15)}Chỉ đường</a>` : '')]);
-  if (p.dienThoai) facts.push(['Điện thoại', esc(fixPhone(p.dienThoai)) + lk('dienThoai')]);
+  if (p.dienThoai) facts.push(['Điện thoại', esc(sdtDep(p.dienThoai)) + lk('dienThoai')]);
   if (p.tenHuy) facts.push(['Tên húy', esc(p.tenHuy)]);
   const t = nextTho(p); if (t && p.conSong){ const ly = num(p.namSinh) - 1 + t, sh = (String(p.mungTho || '').match(new RegExp('(?:^|,)' + t + ':(\\d|x)')) || [])[1];
     if (sh !== 'x' && ly + num(sh, 0) - LUNAR.s2l(NOW.getDate(), NOW.getMonth() + 1, NOW_Y)[2] <= 3) facts.push(['Mừng thọ', t + ' tuổi, Tết ' + (ly + num(sh, 0))]); }
@@ -1310,7 +1321,7 @@ function familyHTML(){
   if (p.nguon && S.me.vaiTro !== 'xem') facts.push(['Nguồn', esc(p.nguon)]);
   const meta = [`<span class="gx">${gs(p)}</span> ` + esc(years(p).replace('Sinh ', '')), esc(age(p) || ''), 'Đời ' + p._doi].filter(x => x && x !== ' ');
   const tags = [!p.conSong ? 'Đã mất' : '', p.ngoaiToc ? (voLabel(p) || (p.gioiTinh === 'nu' ? 'Dâu' : 'Rể')) : '', loaiTag(p), chiName(p.chi) && S.chis.length > 1 ? chiName(p.chi) : ''].filter(Boolean);
-  const tel = p.dienThoai ? fixPhone(p.dienThoai).replace(/[^\d+]/g, '') : '';
+  const tel = p.dienThoai ? sdtGoi(p.dienThoai) : '';
   const xl = xhLine(p.id), toi = myId(), veToi = toi && toi !== p.id ? `<button class="zb tome" data-act="tome">${ic('me', 20)}<span>Về tôi</span></button>` : '';
   let h = `<div class="wrap gut fam">${banners()}${backBar()}${crumbs.replace('<div class="crumbs">', '<div class="crumbs">' + veToi)}<div class="fgrid"><div class="ftree">`;
   // Thiếu cha/mẹ mà nối được (cha/mẹ đã có vợ/chồng): ô trống bấm để nối
@@ -1487,21 +1498,21 @@ function evList(LY, SY){
   ds.forEach(p => {
     if (!p.conSong){ const m = String(p.ngayGio || '').match(dm); if (!m) return; const d = +m[1], mo = +m[2]; if (d < 1 || d > 30 || mo < 1 || mo > 12) return;
       for (const y of LY){ const s = (p.gioNhuan && LUNAR.l2s(d, mo, y, 1)) || LUNAR.l2s(d, mo, y, 0); if (!s) continue;
-        out.push({ k:'gio', p, j:jdOf(s[0], s[1], s[2]), d:s[0], m:s[1], y:s[2], t1:'Giỗ ' + xung(p) + ' ' + p.hoTen, t2:d + '/' + mo + ' âm' + (p.gioNhuan ? ' nhuận' : '') + (p.namMat ? ' · mất ' + p.namMat : '') }); }
+        out.push({ k:'gio', p, j:jdOf(s[0], s[1], s[2]), d:s[0], m:s[1], y:s[2], t1:'Giỗ ' + xung(p) + ' ' + p.hoTen, t2:p2(d) + '/' + p2(mo) + ' âm' + (p.gioNhuan ? ' nhuận' : '') + (p.namMat ? ' · mất ' + p.namMat : '') }); }
     } else { const m = String(p.ngaySinh || p.sinhNhat || '').match(dm); if (!m) return; const d = +m[1], mo = +m[2]; if (d < 1 || d > 31 || mo < 1 || mo > 12) return;
       const by = num(p.namSinh, 0);
       for (const y of SY){ const dd = Math.min(d, new Date(y, mo, 0).getDate());
         out.push({ k:'sn', p, j:jdOf(dd, mo, y), d:dd, m:mo, y, t1:'Sinh nhật ' + p.hoTen, t2: by ? 'Tròn ' + (y - by) + ' tuổi · sinh ' + by : '' }); } }
   });
   // Mừng thọ: tuổi âm, một ngày chung đầu xuân (âm lịch, quản trị đặt; mặc định mùng 4 Tết)
-  const nt = String((S.opts && S.opts.ngayTho) || '4/1').split('/').map(Number), ntTxt = nt[1] === 1 && nt[0] <= 10 ? 'Mùng ' + nt[0] + ' Tết' : nt[0] + '/' + nt[1] + ' âm';
+  const nt = String((S.opts && S.opts.ngayTho) || '4/1').split('/').map(Number), ntTxt = nt[1] === 1 && nt[0] <= 10 ? 'Mùng ' + nt[0] + ' Tết' : p2(nt[0]) + '/' + p2(nt[1]) + ' âm';
   ds.forEach(p => { if (!p.conSong || !num(p.namSinh, 0)) return;
     for (const y of LY){ const t = tuoiTho(p, y); if (!t) continue; const s = LUNAR.l2s(nt[0], nt[1], y, 0); if (!s) continue;
       out.push({ k:'tho', p, j:jdOf(s[0], s[1], s[2]), d:s[0], m:s[1], y:s[2], t1:'Mừng thọ ' + t + ' ' + (p.gioiTinh === 'nu' ? 'bà ' : 'ông ') + p.hoTen, t2:ntTxt + ' · tuổi âm' }); } });
   (S.hist || []).filter(h => h.loai === 'viec').forEach(h => {
     const m = String(h.ngay || '').match(/^\s*(\d{1,2})\s*[\/\-.]\s*(\d{1,2})(?:\s*[\/\-.]\s*(\d{4}))?/); if (!m) return;
     const d = +m[1], mo = +m[2], yy = m[3] ? +m[3] : 0, lap = h.hangNam || !yy;
-    const t2 = [h.loaiViec, h.amLich ? d + '/' + mo + ' âm' : '', String(h.noiDung || '').split('\n')[0]].filter(Boolean).join(' · ');
+    const t2 = [h.loaiViec, h.amLich ? p2(d) + '/' + p2(mo) + ' âm' : '', String(h.noiDung || '').split('\n')[0]].filter(Boolean).join(' · ');
     if (h.amLich){ for (const y of lap ? LY : [yy]){ const s = LUNAR.l2s(d, mo, y, 0); if (s) out.push({ k:'viec', h, j:jdOf(s[0], s[1], s[2]), d:s[0], m:s[1], y:s[2], t1:h.tieuDe, t2 }); } }
     else for (const y of lap ? SY : [yy]){ const dd = Math.min(d, new Date(y, mo, 0).getDate()); out.push({ k:'viec', h, j:jdOf(dd, mo, y), d:dd, m:mo, y, t1:h.tieuDe, t2 }); }
   });
@@ -1510,7 +1521,7 @@ function evList(LY, SY){
 // Tệp lịch (.ics) 10 năm tới: giỗ (âm lịch đã đổi ra ngày dương từng năm), mừng thọ, việc họ; nhắc 7 giờ sáng hôm trước
 function icsLich(){ const ly = LUNAR.s2l(NOW.getDate(), NOW.getMonth() + 1, NOW_Y)[2], L = [], R = [];
   for (let i = 0; i < 10; i++){ L.push(ly + i); R.push(NOW_Y + i); }
-  const p2 = n => String(n).padStart(2, '0'), ngay = (d, m, y) => y + p2(m) + p2(d);
+  const ngay = (d, m, y) => y + p2(m) + p2(d);
   const tx = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const ev = evList(L, R).filter(e => e.k !== 'sn' && e.j >= TODAY_J);
@@ -1531,13 +1542,13 @@ function taiLich(){ const r = icsLich(); if (!r.n){ toast('Chưa có ngày giỗ
 function evRow(e){ const left = e.j - TODAY_J;
   const cd = left < 0 ? 'Đã qua' : left === 0 ? 'Hôm nay' : left === 1 ? 'Ngày mai' : left > 90 ? 'Còn ' + Math.round(left / 30.4) + ' tháng' : 'Còn ' + left + ' ngày';
   const act = e.h ? (isAdmin() ? `data-act="hedit" data-id="${esc(e.h.id)}"` : '') : `data-act="focus" data-id="${e.p.id}"`;
-  return `<button class="ev ${e.k}${left < 0 ? ' past' : ''}" ${act}><span class="dd"><b>${e.d}/${e.m}</b><small>${THU2[new Date(e.y, e.m - 1, e.d).getDay()]}</small></span>
+  return `<button class="ev ${e.k}${left < 0 ? ' past' : ''}" ${act}><span class="dd"><b>${p2(e.d)}/${p2(e.m)}</b><small>${THU2[new Date(e.y, e.m - 1, e.d).getDay()]}</small></span>
     <span class="ic">${ic(e.k === 'gio' ? 'gio' : e.k === 'viec' ? 'fam' : e.k === 'tho' ? 'tho' : 'cake', 18)}</span><span class="tx"><span class="t1">${esc(e.t1)}</span>${e.t2 ? `<span class="t2">${esc(e.t2)}</span>` : ''}</span>
     <span class="cd${left >= 0 && left <= 7 ? ' soon' : ''}">${cd}</span></button>`; }
 function calHTML(){
   const tl = LUNAR.s2l(NOW.getDate(), NOW.getMonth() + 1, NOW_Y), ev = events();
   let h = `<div class="wrap gut">${banners()}<div class="calhd"><div class="seg2" role="group" aria-label="Kiểu xem lịch"><button data-act="calv" data-v="list" aria-pressed="${S.calView === 'list'}">Danh sách</button><button data-act="calv" data-v="month" aria-pressed="${S.calView === 'month'}">Tháng</button></div>${hoKhacSw()}</div>
-    <div class="today"><b>Hôm nay, ${THU2[NOW.getDay()]} ${NOW.getDate()}/${NOW.getMonth() + 1}/${NOW_Y}</b><span>${tl[0]}/${tl[1]} âm · năm ${LUNAR.canChi(tl[2])}</span></div>`;
+    <div class="today"><b>Hôm nay, ${THU2[NOW.getDay()]} ${p2(NOW.getDate())}/${p2(NOW.getMonth() + 1)}/${NOW_Y}</b><span>${p2(tl[0])}/${p2(tl[1])} âm · năm ${LUNAR.canChi(tl[2])}</span></div>`;
   h += `<div class="acts" style="justify-content:flex-start;margin:10px 0 0"><button class="btn sm" data-act="ics">${ic('cal', 18)}Thêm vào lịch điện thoại</button>${isAdmin() ? `<button class="btn sm" data-act="hadd" data-l="viec">${ic('plus', 18)}Thêm việc họ</button><button class="btn sm" data-act="zalo">Chép tháng này gửi Zalo</button>` : ''}</div>`;
   const hint = !isAdmin() ? `<p class="thint" style="margin-top:14px">Sinh nhật chỉ hiện với người trong gia đình, hoặc khi gia đình công khai ngày sinh.</p>` : '';
   // Nói rõ vì sao chưa thấy ngày giỗ, để người dùng không tưởng app hỏng
@@ -1552,7 +1563,7 @@ function calHTML(){
   }
   const y = S.calY, m = S.calM, nd = new Date(y, m, 0).getDate(), first = (new Date(y, m - 1, 1).getDay() + 6) % 7;
   const a = LUNAR.s2l(1, m, y), z = LUNAR.s2l(nd, m, y);
-  h += `<div class="mnav"><button class="ib" data-act="calnav" data-z="-1" aria-label="Tháng trước">${ic('left')}</button><h3>Tháng ${m}/${y}<small>từ ${a[0]}/${a[1]} đến ${z[0]}/${z[1]} âm lịch</small></h3><button class="ib" data-act="calnav" data-z="1" aria-label="Tháng sau">${ic('chev')}</button></div><div class="cal">`;
+  h += `<div class="mnav"><button class="ib" data-act="calnav" data-z="-1" aria-label="Tháng trước">${ic('left')}</button><h3>Tháng ${m}/${y}<small>từ ${p2(a[0])}/${p2(a[1])} đến ${p2(z[0])}/${p2(z[1])} âm lịch</small></h3><button class="ib" data-act="calnav" data-z="1" aria-label="Tháng sau">${ic('chev')}</button></div><div class="cal">`;
   ['T2','T3','T4','T5','T6','T7','CN'].forEach(d => h += `<div class="h">${d}</div>`);
   for (let i = 0; i < first; i++) h += '<div class="c o"></div>';
   const inM = ev.filter(e => e.m === m && e.y === y);
@@ -1564,7 +1575,7 @@ function calHTML(){
 }
 // Phần danh sách dưới lịch tháng: đổi tại chỗ khi chọn ngày, không vẽ lại cả trang
 function calPanel(){ const y = S.calY, m = S.calM, inM = S.calInM || [], list = S.calSel ? inM.filter(e => e.d === S.calSel) : inM; let h = '';
-  if (S.calSel){ const l = LUNAR.s2l(S.calSel, m, y); h += `<div class="mh"><h3>${THU[new Date(y, m - 1, S.calSel).getDay()]} ${S.calSel}/${m}</h3><span>${l[0]}/${l[1]} âm lịch</span></div>`; }
+  if (S.calSel){ const l = LUNAR.s2l(S.calSel, m, y); h += `<div class="mh"><h3>${THU[new Date(y, m - 1, S.calSel).getDay()]} ${p2(S.calSel)}/${p2(m)}</h3><span>${p2(l[0])}/${p2(l[1])} âm lịch</span></div>`; }
   else h += `<div class="mh"><h3>Trong tháng ${m}</h3><span>${list.length ? list.length + ' ngày cần nhớ' : ''}</span></div>`;
   return h + (list.length ? list.map(evRow).join('') : `<p class="thint">Không có ngày cần nhớ.</p>`); }
 function calMore(){ const box = $('#callist'); if (!box || !S.calItems) return; const it = S.calItems; if (S.calShown >= it.length) return;
@@ -1581,7 +1592,7 @@ function afterCal(){ if (S.calView !== 'list') return; S.calCur = ''; calMore();
 
 function monthText(y, m){
   const items = events().filter(e => e.y === y && e.m === m);
-  const l = items.map(e => '• ' + THU[new Date(y, m - 1, e.d).getDay()] + ' ' + e.d + '/' + m + ': ' + e.t1 + (e.k === 'gio' || e.k === 'tho' ? ' (' + e.t2.split(' · ')[0] + ')' : e.k === 'sn' && e.p.namSinh ? ' (' + (y - num(e.p.namSinh)) + ' tuổi)' : ''));
+  const l = items.map(e => '• ' + THU[new Date(y, m - 1, e.d).getDay()] + ' ' + p2(e.d) + '/' + p2(m) + ': ' + e.t1 + (e.k === 'gio' || e.k === 'tho' ? ' (' + e.t2.split(' · ')[0] + ')' : e.k === 'sn' && e.p.namSinh ? ' (' + (y - num(e.p.namSinh)) + ' tuổi)' : ''));
   return { text: (S.title || CONFIG.TEN) + ' – Tháng ' + m + '/' + y + '\n\n' + (l.length ? l.join('\n') : 'Tháng này không có ngày giỗ, sinh nhật hay việc họ nào.'), count: l.length }; }
 async function copyText(t){
   try { await navigator.clipboard.writeText(t); return true; } catch(e){}
@@ -1850,7 +1861,8 @@ function checkData(){
       if (sps.length === 1) add('Chưa nối với mẹ', p, 'Có thể là con của ' + sps[0].hoTen + '.', { meId: sps[0].id }); }
     if (!p.ngoaiToc && m && !m.ngoaiToc && !c){ const sps = spouses(m);
       if (sps.length === 1) add('Chưa nối với cha', p, 'Có thể là con của ' + sps[0].hoTen + '.', { chaId: sps[0].id }); }
-    if (p.dienThoai && fixPhone(p.dienThoai) !== String(p.dienThoai)) add('Số điện thoại thiếu số 0', p, String(p.dienThoai) + ' → ' + fixPhone(p.dienThoai), { dienThoai: fixPhone(p.dienThoai) });
+    if (p._cu) add('Ngày, số điện thoại chưa đúng mẫu', p, Object.keys(p._cu).map(k => p._cu[k] + ' → ' + p[k]).join(', '), Object.fromEntries(Object.keys(p._cu).map(k => [k, p[k]])));
+    if (p.dienThoai && !/^(0\d{9,10}|\+\d{8,15})$/.test(p.dienThoai)) add('Số điện thoại có thể sai', p, p.dienThoai + ': số Việt Nam gồm 10 chữ số.');
     const dem = (p.hoTen.trim().split(/\s+/)[1] || '').toLowerCase();
     if (dem === 'thị' && p.gioiTinh !== 'nu') add('Giới tính có thể sai', p, 'Tên có chữ "Thị" nhưng đang ghi Nam.', { gioiTinh:'nu' });
     if (dem === 'văn' && p.gioiTinh === 'nu') add('Giới tính có thể sai', p, 'Tên có chữ "Văn" nhưng đang ghi Nữ.', { gioiTinh:'nam' });
@@ -1871,6 +1883,8 @@ function checkHTML(){
 }
 async function applyFix(items){
   let ok = 0;
+  if (DEMO || num(S.serverVersion, 0) >= 13){ try { const m = {}; items.forEach(x => { (m[x.p.id] = m[x.p.id] || { id:x.p.id, capNhatLuc:x.p.capNhatLuc || '', truong:{} }); Object.assign(m[x.p.id].truong, x.fix); });
+    const r = await api('saveMany', { items:Object.values(m) }); await loadData(); toast(r.errors.length ? r.errors[0].hoTen + ': ' + r.errors[0].err : 'Đã sửa ' + r.people.length + ' người'); } catch(e){ toast(e.message); } return; }
   for (const x of items){ try { await api('save', { person: Object.assign({}, x.p, x.fix) }); ok++; } catch(e){ toast(e.message); break; } }
   await loadData(); toast('Đã sửa ' + ok + ' người');
 }
@@ -1940,14 +1954,14 @@ function nhapHTML(){
   const k = S.nn = S.nn || 'can', ds = nnDs(k), Q = S.qf = S.qf || {};
   const v = (p, f) => esc((Q[p.id] || {})[f] || '');
   const at = (p, f) => `data-qf="${p.id}|${f}"`;
-  const sel = (p, f, lab, n, pre) => `<select class="inp" ${at(p, f)} aria-label="${lab} của ${esc(p.hoTen)}">${opt('', lab, v(p, f))}${Array.from({ length:n }, (_, i) => opt(i + 1, (pre || '') + (i + 1), v(p, f))).join('')}</select>`;
+  const sel = (p, f, lab, n, pre) => `<select class="inp" ${at(p, f)} aria-label="${lab} của ${esc(p.hoTen)}">${opt('', lab, v(p, f))}${Array.from({ length:n }, (_, i) => opt(i + 1, pre ? pre + (i + 1) : p2(i + 1), v(p, f))).join('')}</select>`;
   const nam = (p, f, lab) => `<input class="inp ynum" ${at(p, f)} inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${lab}" aria-label="${lab} của ${esc(p.hoTen)}" value="${v(p, f)}">`;
   const o = { gioiTinh:p => `<label class="fld"><span>Giới tính, đang ghi ${p.gioiTinh === 'nu' ? 'Nữ' : 'Nam'}</span><select class="inp" ${at(p, 'gioiTinh')}>${opt('', 'Giữ nguyên', v(p, 'gioiTinh'))}${opt(p.gioiTinh === 'nu' ? 'nam' : 'nu', 'Sửa thành ' + (p.gioiTinh === 'nu' ? 'Nam' : 'Nữ'), v(p, 'gioiTinh'))}</select></label>`,
     namSinh:p => `<label class="fld"><span>Năm sinh</span>${nam(p, 'namSinh', 'Ví dụ 1965')}</label>`,
     namMat:p => `<label class="fld"><span>Năm mất</span>${nam(p, 'namMat', 'Ví dụ 2010')}</label>`,
     ngayGio:p => `<div class="fld"><span>Ngày giỗ (âm lịch)</span><span class="dsel">${sel(p, 'gd', 'Ngày', 30)}${sel(p, 'gm', 'Tháng', 12, 'Tháng ')}</span></div>`,
     ngaySinh:p => `<div class="fld"><span>Ngày sinh (dương lịch)</span><span class="dsel">${sel(p, 'sd', 'Ngày', 31)}${sel(p, 'sm', 'Tháng', 12, 'Tháng ')}${num(p.namSinh, 0) ? `<span class="qy">${esc(p.namSinh)}</span>` : nam(p, 'namSinh', 'Năm')}</span></div>`,
-    dienThoai:p => `<label class="fld"><span>Điện thoại</span><input class="inp" ${at(p, 'dienThoai')} inputmode="tel" autocomplete="off" value="${v(p, 'dienThoai')}"></label>` };
+    dienThoai:p => `<label class="fld"><span>Điện thoại</span><input class="inp" ${at(p, 'dienThoai')} inputmode="tel" autocomplete="off" placeholder="0912 345 678" value="${v(p, 'dienThoai')}"></label>` };
   const ai = p => { const c = clanParent(p), s = spouses(p)[0]; return [p.ngoaiToc && s ? (p.gioiTinh === 'nu' ? 'Vợ ' : 'Chồng ') + s.hoTen : c ? 'Con ' + c.hoTen : 'Đời ' + p._doi, years(p)].filter(Boolean).join(' · '); };
   return `<div class="wrap gut nn">${banners()}<h1 class="ph1">Nhập nhanh</h1><p class="thint" style="margin:-4px 0 12px">Chỉ hiện ô còn thiếu. Biết ô nào điền ô đó, rồi bấm Lưu một lần.</p>
     <div class="seg2" role="group" aria-label="Loại thông tin">${Object.keys(NN).map(x => `<button data-act="nn" data-v="${x}" aria-pressed="${k === x}">${NN[x]} (${nnDs(x).length})</button>`).join('')}</div>
@@ -1966,9 +1980,9 @@ function nnDoc(){
     if (q.gioiTinh) t.gioiTinh = q.gioiTinh;
     if (q.namSinh){ if (nam(q.namSinh)) t.namSinh = q.namSinh; else sai('namSinh'); }
     if (q.namMat){ if (nam(q.namMat) && +q.namMat >= num(q.namSinh || p.namSinh, 0)) t.namMat = q.namMat; else sai('namMat'); }
-    if (q.gd || q.gm){ if (q.gd && q.gm) t.ngayGio = q.gd + '/' + q.gm; else sai(q.gd ? 'gm' : 'gd'); }
-    if (q.sd || q.sm){ const y = t.namSinh || p.namSinh; if (!q.sd || !q.sm) sai(q.sd ? 'sm' : 'sd'); else if (+q.sd > new Date(num(y, 2000) || 2000, +q.sm, 0).getDate()) sai('sd'); else t.ngaySinh = q.sd + '/' + q.sm + (y ? '/' + y : ''); }
-    if (q.dienThoai){ const d = fixPhone(q.dienThoai); if (/^\+?[\d .\-]{9,15}$/.test(d)) t.dienThoai = d; else sai('dienThoai'); }
+    if (q.gd || q.gm){ if (q.gd && q.gm) t.ngayGio = joinDate(q.gd, q.gm); else sai(q.gd ? 'gm' : 'gd'); }
+    if (q.sd || q.sm){ const y = t.namSinh || p.namSinh; if (!q.sd || !q.sm) sai(q.sd ? 'sm' : 'sd'); else if (+q.sd > new Date(num(y, 2000) || 2000, +q.sm, 0).getDate()) sai('sd'); else t.ngaySinh = joinDate(q.sd, q.sm, y); }
+    if (q.dienThoai){ const d = fixPhone(q.dienThoai); if (/^(0\d{9,10}|\+\d{8,15})$/.test(d)) t.dienThoai = d; else sai('dienThoai'); }
     ra.push({ id, capNhatLuc:p.capNhatLuc || '', truong:t }); });
   return { ra, loi }; }
 async function nnLuu(btn){
@@ -2014,14 +2028,14 @@ const opt = (v, l, sel) => `<option value="${v}"${String(sel) === String(v) ? ' 
 // Ngày tháng năm: ba ô chọn. lunar: ngày tối đa 30, không có năm (ngày giỗ)
 function dateSel(id, d, m, y, o = {}){
   const days = o.lunar ? 30 : 31;
-  let h = `<span class="dsel"><select class="inp" id="${id}_d" aria-label="Ngày">${opt('', 'Ngày', d)}${Array.from({ length: days }, (_, i) => opt(i + 1, i + 1, d)).join('')}</select>`;
+  let h = `<span class="dsel"><select class="inp" id="${id}_d" aria-label="Ngày">${opt('', 'Ngày', d)}${Array.from({ length: days }, (_, i) => opt(i + 1, p2(i + 1), d)).join('')}</select>`;
   h += `<select class="inp" id="${id}_m" aria-label="Tháng">${opt('', 'Tháng', m)}${Array.from({ length: 12 }, (_, i) => opt(i + 1, 'Tháng ' + (i + 1), m)).join('')}</select>`;
   if (!o.noYear) h += yearIn(id + '_y', y, 'Năm');
   return h + `</span>`; }
 const selv = id => { const e = $('#' + id); return e ? e.value : ''; };
 // Tách chuỗi "15/8/1985", "15/08", "1985" thành [ngày, tháng, năm]
 function splitDate(s){ const m = String(s || '').match(/^\s*(\d{1,2})\s*[\/\-.]\s*(\d{1,2})(?:\s*[\/\-.]\s*(\d{3,4}))?/); return m ? [+m[1], +m[2], m[3] ? +m[3] : ''] : ['', '', '']; }
-function joinDate(d, m, y){ if (d && m) return d + '/' + m + (y ? '/' + y : ''); return ''; }
+function joinDate(d, m, y){ if (d && m) return p2(d) + '/' + p2(m) + (y ? '/' + y : ''); return ''; }
 // Nơi ở: tỉnh/thành → phường/xã (3.321 đơn vị từ 01/7/2025, tải khi cần) → số nhà, đường → link ghim Google Maps
 let XA = null, XAP = null;
 function loadXa(){ if (XA) return Promise.resolve(XA); const el = document.getElementById('xa-data');
@@ -2092,7 +2106,7 @@ function renderOverlay(){
 function cardHTML(){
   const p = P(S.cardId); if (!p) return '';
   const pars = parents(p), sps = spouses(p), kids = kidsOf(p.id), rl = relLabel(p.id);
-  const tel = p.dienThoai ? fixPhone(p.dienThoai).replace(/[^\d+]/g, '') : '';
+  const tel = p.dienThoai ? sdtGoi(p.dienThoai) : '';
   const ppl = (lab, l) => l.length ? `<div class="pg"><span class="pgl">${lab}</span><div class="pgp">${l.map(x => `<button class="pp ${gc(x)}" data-act="card" data-id="${x.id}">${av(x, 44)}<span>${esc(shortName(x))}</span>${x.conSong ? '' : '<i>†</i>'}</button>`).join('')}</div></div>` : '';
   const info = [];
   if (p.ngaySinh) info.push(['cake', 'Ngày sinh', esc(p.ngaySinh)]);
@@ -2182,7 +2196,7 @@ function formHTML(){
     </div><div class="fcol"><div class="sec">Ngày tháng, nơi ở</div>
       <div class="fld"><span>Ngày sinh</span>${dateSel('f_sn', sn[0], sn[1], d.namSinh || sn[2])}</div>
       <div id="livF" ${d.conSong ? '' : 'hidden'}>
-        <label class="fld"><span>Điện thoại</span><input class="inp" id="f_dienThoai" inputmode="tel" value="${esc(d.dienThoai)}"></label>
+        <label class="fld"><span>Điện thoại</span><input class="inp" id="f_dienThoai" inputmode="tel" value="${esc(sdtDep(d.dienThoai))}" placeholder="0912 345 678"></label>
         <div class="fld"><span>Nơi ở</span>${placeSel('f_noi', d)}</div></div>
       <div id="deadF" ${d.conSong ? 'hidden' : ''}>
         <div class="fld"><span>Ngày mất (dương lịch)</span>${dateSel('f_mt', mt[0], mt[1], d.namMat || mt[2])}</div>
@@ -2272,7 +2286,7 @@ function checkForm(d){
   if (d.namMat && !/^\d{3,4}$/.test(d.namMat)) return 'Năm mất chỉ gồm 4 chữ số.';
   if (d.thuTuVo && !/^\d{1,2}$/.test(d.thuTuVo)) return 'Thứ tự vợ, chồng chỉ ghi số, ví dụ 1 hoặc 2.';
   if (d.namSinh && d.namMat && num(d.namMat) < num(d.namSinh)) return 'Năm mất đang nhỏ hơn năm sinh.';
-  if (d.ngayGio && !/^\s*\d{1,2}\s*[\/\-.]\s*\d{1,2}\s*$/.test(d.ngayGio)) return 'Ngày giỗ ghi theo dạng ngày/tháng âm, ví dụ 12/3.';
+  if (d.ngayGio && !/^\s*\d{1,2}\s*[\/\-.]\s*\d{1,2}\s*$/.test(d.ngayGio)) return 'Ngày giỗ ghi theo dạng ngày/tháng âm, ví dụ 12/03.';
   if (d.ngaySinh && !/^\s*\d{1,2}\s*[\/\-.]\s*\d{1,2}([\/\-.]\d{3,4})?\s*$/.test(d.ngaySinh)) return 'Ngày sinh ghi dạng ngày/tháng/năm, ví dụ 15/08/1985.';
   return '';
 }
